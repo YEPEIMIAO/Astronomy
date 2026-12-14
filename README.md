@@ -60,3 +60,12 @@ MIT
   the Moon as local-texture 3D spheres, with arrows, dots, swipe and synced data.
 - Planet and Moon textures: [Solar System Scope](https://www.solarsystemscope.com/textures/),
   licensed CC BY 4.0.
+
+## v3.2 (2026-12)
+- Deep-space and planet cards now use real NASA/ESA/ESO photography
+  (via Wikimedia Commons, stored locally in `assets/real/` at 1280px),
+  replacing CSS gradient placeholders. Per-image credits and licences
+  (public domain / CC BY / CC BY-SA / CC0) are shown under each photo;
+  Eris uses an ESO artist's impression, labelled as such.
+- Homepage hero widened for large screens: 1720px shell, larger
+  left-aligned headline, bigger 3D celestial stage on the right.
