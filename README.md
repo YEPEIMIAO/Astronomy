@@ -1,15 +1,39 @@
 # Astronomy · YPM 电子天文馆
 
+[![Live Site](https://img.shields.io/badge/live-yepeimiao.github.io%2FAstronomy-38bdf8?style=flat-square)](https://yepeimiao.github.io/Astronomy/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/YEPEIMIAO/Astronomy?style=flat-square)](https://github.com/YEPEIMIAO/Astronomy/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/YEPEIMIAO/Astronomy?style=flat-square)](https://github.com/YEPEIMIAO/Astronomy/forks)
+[![Last commit](https://img.shields.io/github/last-commit/YEPEIMIAO/Astronomy?style=flat-square)](https://github.com/YEPEIMIAO/Astronomy/commits/main)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=three.js&logoColor=white)
+
 An open-source electronic planetarium for Chinese-speaking astronomy learners, published with GitHub Pages.
 
 **Live site:** https://yepeimiao.github.io/Astronomy/
 
+
+## Screenshot / 作品展示
+
+![Moon close-up photographed by the author](photos/moon/2.1__3556x5429___100___-Topaz_DeNoise_AI.jpg)
+
+*月球特写 — 作者亲自拍摄处理，网站画廊中可点开放大查看原图细节。*
+*Lunar close-up by the author; open the gallery on the live site to zoom into the original.*
+
 ## Features
-- Interactive starry-sky home page with astronomy facts
-- Solar-system planets explorer (`planets.html`)
-- Deep-space objects (`deep-space.html`)
-- Astrophotography gallery (`astro-photography.html`)
-- Pure HTML/CSS/JavaScript, no build step, works offline after load
+- 🌌 Full-screen deep-space hero with nebula parallax, starfield canvas and meteors
+- 🪐 Interactive 3D celestial carousel (Saturn, Jupiter, Mars, Venus, Mercury, Earth, Moon):
+  drag to rotate, swipe/arrows/dots to switch, live data panel, local textures
+- 📸 Astrophotography gallery of the author's own Moon / Sun / Jupiter photos,
+  categorized, lossless originals, fullscreen zoom viewer (scroll / pinch / drag)
+- 🔭 Planet tour and deep-space catalog with real NASA/ESA/ESO imagery and credits
+- 💡 55 astronomy facts carousel with progress bar and keyboard support
+- 🌐 Chinese / English language toggle (top-right button, remembered via localStorage)
+- 🛠 Local work management & upload pages (browser-local storage)
+- 📱 Fully responsive, performance-tuned (resize-safe rendering), no build step,
+  pure HTML/CSS/JavaScript, works offline after load
 
 ## Run locally
 ```bash
@@ -23,7 +47,7 @@ python3 -m http.server 8000
 - Interactive sky map and constellation finder
 - Real NASA imagery with attribution
 - Mobile-first redesign and accessibility pass
-- English interface
+- ~~English interface~~ ✅ shipped (中文 / EN toggle)
 
 ## License
 MIT

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 线上站点 / Live site
+    url: https://yepeimiao.github.io/Astronomy/
+    about: 先在线上确认问题是否还存在 / Check whether the issue still exists on the live site first
