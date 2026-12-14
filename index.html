@@ -76,7 +76,7 @@ nav a:hover .arrow{transform:translate(3px,-3px)}
   font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.28em;color:var(--muted)}
 .panel-head b{color:var(--cyan);font-weight:600}
 /* 土星 3D（Three.js + 本地纹理） */
-.saturn-zone{position:relative;height:360px;display:grid;place-items:center}
+.saturn-zone{position:relative;height:360px;display:grid;place-items:center;overflow:visible}
 .orbit{position:absolute;border:1px dashed rgba(125,211,252,.18);border-radius:50%;animation:spin 46s linear infinite;pointer-events:none}
 .orbit.o1{width:310px;height:310px}.orbit.o2{width:400px;height:400px;animation-duration:80s;animation-direction:reverse}
 .orbit i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
@@ -163,7 +163,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
 .hero-stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px;animation:rise .9s .84s cubic-bezier(.2,.7,.2,1) both}
 .hero-stats div span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.3em;color:var(--muted)}
 .hero-stats div strong{display:block;margin-top:6px;font-size:22px;color:#e0f2fe;font-variant-numeric:tabular-nums}
-.hero-visual{position:relative;z-index:2;animation:heroIn 1.5s .35s cubic-bezier(.16,.84,.24,1) both;will-change:transform}
+.hero-visual{position:relative;z-index:2;overflow:visible;animation:heroIn 1.5s .35s cubic-bezier(.16,.84,.24,1) both;will-change:transform}
 @keyframes heroIn{from{opacity:0;transform:scale(.86) translateY(34px)}to{opacity:1;transform:none}}
 .hero-visual .saturn-zone{height:min(72svh,760px);min-height:420px}
 .hero-visual .orbit.o1{width:min(560px,88vw);height:min(560px,88vw)}
@@ -559,9 +559,12 @@ footer{padding:34px 20px 40px}
   function fitCamera(){
     const body = bodies[bodyIndex];
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const rW = (body.ring ? 3.12 : 1.45 * body.scale) * 1.04;  // 横向包围半径（光环外径 3.0）
-    const rH = (body.ring ? 2.05 : 1.45 * body.scale) * 1.04;  // 纵向（光环倾斜后投影更矮）
-    const dist = Math.max(7.56, rW / (tanV * camera.aspect), rH / tanV);
+    const rW = (body.ring ? 3.0 : 1.35 * body.scale) * 1.10;  // 横向包围半径 + 10% 边距（光环外径 3.0）
+    const rH = (body.ring ? 2.05 : 1.35 * body.scale) * 1.10;  // 纵向 + 10% 边距（光环倾斜后投影更矮）
+    // 包围球贴近相机时透视会放大近缘，须用 sin 而非 tan，否则光环边缘被画布裁切
+    const sinV = Math.sin(Math.atan(tanV));
+    const sinH = Math.sin(Math.atan(tanV * camera.aspect));
+    const dist = Math.max(7.56 * 1.10, rW / sinH, rH / sinV);
     camera.position.copy(camDir).multiplyScalar(dist);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
