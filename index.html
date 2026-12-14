@@ -18,7 +18,9 @@
   --glow:0 0 18px rgba(56,189,248,.35), inset 0 0 18px rgba(56,189,248,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+/* 根背景必须为实色深色：拖窗时新露出的视口区域由根背景填充，
+   未设置时浏览器默认白色，会出现白块/残影 */
+html{scroll-behavior:smooth;background:#030712;color-scheme:dark}
 body{
   min-height:100svh;color:var(--text);overflow-x:hidden;
   font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
@@ -26,6 +28,8 @@ body{
     radial-gradient(1100px 600px at 80% -10%, rgba(37,99,235,.28), transparent 60%),
     radial-gradient(900px 550px at 8% 110%, rgba(124,58,237,.22), transparent 60%),
     linear-gradient(180deg,#02040c 0%,#04102a 55%,#030712 100%);
+  /* 必须写在 background 简写之后，否则简写会把底色重置为透明、拖窗露白 */
+  background-color:#030712;
 }
 /* 星图网格 */
 .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
@@ -128,7 +132,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
 .wrap{max-width:none;padding:0}
 .shell{max-width:1720px;margin:0 auto;padding:0 clamp(20px,4.5vw,84px)}
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;
-  padding:28px 0 36px}
+  background-color:#030712;padding:28px 0 36px}
 .nebula{position:absolute;inset:-12%;pointer-events:none;will-change:transform}
 .nebula.n1{background:
   radial-gradient(46% 38% at 78% 30%,rgba(56,189,248,.30),transparent 70%),
@@ -234,12 +238,26 @@ footer{padding:34px 20px 40px}
 @media(prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none}
 }
-/* 窗口拖动期间：停动画/毛玻璃/大层合成，避免 GPU 饱和导致鼠标延迟 */
+/* 窗口拖动期间：停动画/毛玻璃/大层合成，避免 GPU 饱和导致鼠标延迟；
+   隐藏全部 canvas（暂停后旧位图被拉伸会重影残影），只保留深色背景；
+   禁止视差 transform（残留偏移会让布局错乱、边缘露白） */
+html.resizing,html.resizing body{background:#030712!important}
 html.resizing *,html.resizing *::before,html.resizing *::after{
   animation-play-state:paused!important;
+  transition:none!important;
+  will-change:auto!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.resizing .nebula,html.resizing .hero-copy,html.resizing .hero-visual{will-change:auto}
-html.resizing #stars{visibility:hidden}
+html.resizing canvas{visibility:hidden!important}
+html.resizing .orbit,html.resizing .grid-bg{visibility:hidden!important}
+html.resizing .saturn-zone{
+  background:radial-gradient(closest-side,rgba(56,189,248,.10),transparent 72%)}
+html.resizing [data-parallax],html.resizing .nebula,
+html.resizing .hero-copy,html.resizing .hero-visual{
+  transform:none!important;opacity:1!important}
+html.resizing .hero .eyebrow,html.resizing .hero h1,html.resizing .hero-sub,
+html.resizing .hero-cta,html.resizing .hero-stats,html.resizing .hero nav{
+  transform:none!important;opacity:1!important}
+html.resizing h1{filter:none!important}
 </style>
 
 </head>
@@ -418,7 +436,12 @@ html.resizing #stars{visibility:hidden}
   };
   addEventListener("page-resize-start", () => {
     if (raf) { cancelAnimationFrame(raf); raf = null; }
+    /* 清掉内联视差 transform 并归零，避免拖窗时图层残留偏移造成重影/错位；
+       CSS 侧 html.resizing [data-parallax] 同步强制 transform:none 双保险 */
+    tx = ty = cx = cy = 0;
+    for (const {el} of layers) el.style.transform = "";
   });
+  addEventListener("page-resize-end", () => { kick(); });
   if (matchMedia("(pointer: fine)").matches) {
     hero.addEventListener("pointermove", e => {
       tx = e.clientX / innerWidth - 0.5;
