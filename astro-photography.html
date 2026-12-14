@@ -349,7 +349,21 @@
                 font-size: 30px;
             }
         }
-    </style>
+    
+.cat-tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px}
+.cat-tab{padding:10px 22px;border-radius:999px;border:1px solid rgba(120,200,255,.5);background:rgba(10,25,50,.6);color:#cfeaff;cursor:pointer;font-size:16px}
+.cat-tab.active{background:#0e4d7a;color:#fff;box-shadow:0 0 18px rgba(80,180,255,.6)}
+.photo-card{cursor:zoom-in;text-align:center}
+.photo-card img{width:100%;height:260px;object-fit:cover;background:#000}
+.photo-card figcaption{padding:10px;color:#cfeaff}
+.empty{color:#8fb8d8;text-align:center;padding:40px}
+#viewer{position:fixed;inset:0;background:rgba(0,0,5,.97);z-index:9999;display:none;overflow:hidden;touch-action:none}
+#viewer.open{display:block}
+#viewer img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center;cursor:grab;user-select:none;-webkit-user-drag:none}
+.vbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;z-index:2;color:#fff;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.vbtns button{margin-left:8px;padding:8px 16px;border-radius:999px;border:1px solid #6cf;background:rgba(10,40,70,.8);color:#fff;font-size:16px;cursor:pointer}
+.vhint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#9fd0f5;z-index:2}
+</style>
 
 <!-- Astronomy v2 unified deep-space theme -->
 <meta name="theme-color" content="#030712">
@@ -400,139 +414,67 @@ img{border-radius:14px}
         </div>
     </section>
 
-    <!-- 图片展示区 -->
+
     <section class="gallery-section">
-        <h2 class="gallery-title">星野摄影作品</h2>
-        <div id="user-gallery-container" class="gallery-container">
-            <!-- 用户上传的星野作品将通过JavaScript动态加载 -->
-        </div>
+        <h2 class="gallery-title">天文摄影作品</h2>
+        <div class="cat-tabs" id="catTabs"></div>
+        <div id="gallery" class="gallery-container"></div>
     </section>
+    <div id="viewer" aria-label="全屏查看器">
+      <div class="vbar"><span id="vTitle"></span><span class="vbtns">
+        <button id="vOut">−</button><button id="vReset">重置</button><button id="vIn">+</button><button id="vClose">✕ 关闭</button>
+      </span></div>
+      <img id="vImg" alt="">
+      <div class="vhint">滚轮 / 双指捏合放大 · 拖动查看细节 · 双击放大/还原 · Esc 关闭</div>
+    </div>
+
 
     <!-- 页脚 -->
     <footer>
         <p>&copy; 2025 YPM电子天文馆 | 所有权利保留</p>
     </footer>
 
+
     <script>
-        // 打开弹窗
-        function openModal(type) {
-            document.getElementById(type + 'Modal').style.display = 'block';
-            document.body.style.overflow = 'hidden'; // 防止背景滚动
-        }
-        
-        // 关闭弹窗
-        function closeModal(type) {
-            document.getElementById(type + 'Modal').style.display = 'none';
-            document.body.style.overflow = 'auto'; // 恢复滚动
-        }
-
-        // 点击弹窗外部也可关闭
-        window.onclick = function(event) {
-            const modals = document.getElementsByClassName('modal');
-            for (let i = 0; i < modals.length; i++) {
-                if (event.target === modals[i]) {
-                    modals[i].style.display = 'none';
-                    document.body.style.overflow = 'auto';
-                }
-            }
-        }
-
-        // 初始化数据存储
-        let astroData = [];
-
-        // 从本地存储加载数据
-        function loadAstroData() {
-            const storedData = localStorage.getItem('astroData');
-            if (storedData) {
-                try {
-                    astroData = JSON.parse(storedData);
-                    renderAstroData();
-                } catch (error) {
-                    console.error('加载数据失败:', error);
-                }
-            } else {
-                // 如果没有数据，也要渲染"+"号添加按钮
-                renderAddButton();
-            }
-        }
-
-        // 渲染星野摄影对象
-        function renderAstroData() {
-            // 清空容器
-            const container = document.getElementById('user-gallery-container');
-            container.innerHTML = '';
-            
-            // 渲染所有上传的星野摄影作品
-            astroData.forEach(function(item, index) {
-                renderAstroItem(item, index);
-            });
-            
-            // 添加"+"号按钮
-            renderAddButton();
-        }
-
-        // 渲染单个星野摄影项目
-        function renderAstroItem(item, index) {
-            const container = document.getElementById('user-gallery-container');
-            const modalId = `userAstro${index}Modal`;
-            
-            // 创建图库项
-            const galleryItem = document.createElement('div');
-            galleryItem.className = 'gallery-item';
-            galleryItem.onclick = function() { openModal(`userAstro${index}`); };
-            
-            const img = document.createElement('img');
-            img.src = item.image;
-            img.alt = item.title;
-            
-            galleryItem.appendChild(img);
-            container.appendChild(galleryItem);
-            
-            // 创建对应的模态框
-            const modal = document.createElement('div');
-            modal.id = modalId;
-            modal.className = 'modal';
-            
-            modal.innerHTML = `
-                <span class="close" onclick="closeModal('userAstro${index}')">&times;</span>
-                <div class="modal-content">
-                    <img class="modal-image" src="${item.image}" alt="${item.title}">
-                    <div class="modal-info">
-                        <h3 class="modal-title">${item.title}</h3>
-                        <div class="modal-details">
-                            <span class="modal-detail">拍摄地点：${item.location}</span>
-                            <span class="modal-detail">上传时间：${new Date(item.timestamp).toLocaleDateString()}</span>
-                        </div>
-                        <div class="modal-description">
-                            <p>${item.description}</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            document.body.appendChild(modal);
-        }
-        
-        // 渲染添加按钮
-        function renderAddButton() {
-            const container = document.getElementById('user-gallery-container');
-            
-            const addItem = document.createElement('div');
-            addItem.className = 'add-item';
-            addItem.onclick = function() { 
-                window.location.href = 'upload.html?type=astro';
-            };
-            
-            const addIcon = document.createElement('div');
-            addIcon.className = 'add-icon';
-            addIcon.textContent = '+';
-            
-            addItem.appendChild(addIcon);
-            container.appendChild(addItem);
-        }
-
-        // 页面加载时初始化
-        document.addEventListener('DOMContentLoaded', loadAstroData);
+    const PHOTOS=[
+      {cat:'planets',label:'行星',title:'木星 · 2023-10-30',src:'photos/planets/2023-10-30_AS3___-0.10_____100_______-100.png'},
+      {cat:'sun',label:'太阳',title:'太阳黑子 · 2024-10-05',src:'photos/sun/2024-10-05-0801_0-CapObj_Surface_50_Sharp100_B1.0_C1.0_S1_N1_SUN-DeNoiseAI.png'},
+      {cat:'moon',label:'月球',title:'月球 · 2025-02-09',src:'photos/moon/2025-02-09-1638_8-CapObj_Surface_50_Sharp50_B1.0_C1.0_S1_N1___-DeNoiseAI-severe-noise__2.jpg'},
+      {cat:'moon',label:'月球',title:'月球特写',src:'photos/moon/2.1__3556x5429___100___-Topaz_DeNoise_AI.jpg'},
+    ];
+    const CATS=[['all','全部'],['planets','行星'],['sun','太阳'],['moon','月球'],['deep-space','深空'],['starfield','星野']];
+    const tabs=document.getElementById('catTabs'),gal=document.getElementById('gallery');
+    function render(cat){
+      tabs.innerHTML=CATS.map(([k,v])=>`<button class="cat-tab ${k===cat?'active':''}" data-cat="${k}">${v}</button>`).join('');
+      tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>render(b.dataset.cat));
+      const list=PHOTOS.filter(p=>cat==='all'||p.cat===cat);
+      gal.innerHTML=list.length?list.map(p=>`<figure class="gallery-item photo-card" data-src="${p.src}" data-title="${p.title}"><img loading="lazy" src="${p.src}" alt="${p.title}"><figcaption>${p.label} · ${p.title}<br><small>点击放大看细节（原图）</small></figcaption></figure>`).join(''):'<p class="empty">该分类暂无作品，敬请期待</p>';
+      gal.querySelectorAll('.photo-card').forEach(c=>c.onclick=()=>openViewer(c.dataset.src,c.dataset.title));
+    }
+    render('all');
+    // Viewer: wheel / pinch / buttons zoom + drag pan
+    const viewer=document.getElementById('viewer'),vImg=document.getElementById('vImg');
+    let scale=1,tx=0,ty=0,baseW=0;
+    function apply(){vImg.style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(${scale})`;}
+    function fit(){const r=Math.min(innerWidth/vImg.naturalWidth,innerHeight/vImg.naturalHeight,1);baseW=vImg.naturalWidth*r;vImg.style.width=baseW+'px';scale=1;tx=ty=0;apply();}
+    function openViewer(src,title){document.getElementById('vTitle').textContent=title;viewer.classList.add('open');document.body.style.overflow='hidden';vImg.onload=fit;vImg.src=src;if(vImg.complete&&vImg.naturalWidth)fit();}
+    function closeViewer(){viewer.classList.remove('open');document.body.style.overflow='';}
+    function zoom(f,cx=innerWidth/2,cy=innerHeight/2){const ns=Math.min(12,Math.max(.5,scale*f));const k=ns/scale;tx=cx-innerWidth/2-(cx-innerWidth/2-tx)*k;ty=cy-innerHeight/2-(cy-innerHeight/2-ty)*k;scale=ns;apply();}
+    document.getElementById('vClose').onclick=closeViewer;
+    document.getElementById('vIn').onclick=()=>zoom(1.4);
+    document.getElementById('vOut').onclick=()=>zoom(1/1.4);
+    document.getElementById('vReset').onclick=fit;
+    addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer();});
+    viewer.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
+    viewer.addEventListener('dblclick',e=>{scale>1.05?fit():zoom(2.5,e.clientX,e.clientY);});
+    const ptrs=new Map();let lastDist=0,lastX=0,lastY=0;
+    viewer.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});lastX=e.clientX;lastY=e.clientY;viewer.setPointerCapture(e.pointerId);});
+    viewer.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(lastDist)zoom(d/lastDist,(a.x+b.x)/2,(a.y+b.y)/2);lastDist=d;}
+      else{tx+=e.clientX-lastX;ty+=e.clientY-lastY;apply();}
+      lastX=e.clientX;lastY=e.clientY;});
+    const up=e=>{ptrs.delete(e.pointerId);lastDist=0;};
+    viewer.addEventListener('pointerup',up);viewer.addEventListener('pointercancel',up);
     </script>
 </body>
 </html> 
