@@ -1,359 +1,36 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YPM电子天文馆 - 作品上传</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            background-color: #000;
-            color: white;
-            overflow-x: hidden;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* 背景视频设置 */
-        .background-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: -1;
-            opacity: 0.3; /* 设置透明度 */
-            filter: brightness(0.2); /* 暗化视频 */
-        }
-
-        header {
-            text-align: center;
-            padding: 20px 0;
-            z-index: 10;
-        }
-
-        header h1 {
-            font-size: 48px;
-            color: #f8a300;
-            text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.8);
-            margin: 0;
-        }
-
-        .subtitle {
-            font-size: 24px;
-            color: #e0e0e0;
-            margin-top: 10px;
-        }
-
-        nav {
-            text-align: center;
-            margin: 20px 0;
-            z-index: 10;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        nav a {
-            margin: 10px;
-            padding: 15px 30px;
-            background-color: rgba(255, 165, 0, 0.6);
-            color: white;
-            text-decoration: none;
-            border-radius: 50px;
-            font-size: 20px;
-            font-weight: bold;
-            box-shadow: 0 0 10px rgba(255, 165, 0, 0.7), 0 0 30px rgba(255, 165, 0, 0.5);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-block;
-        }
-
-        nav a:hover {
-            transform: scale(1.15) rotate(3deg);
-            box-shadow: 0 0 20px rgba(255, 165, 0, 0.9), 0 0 40px rgba(255, 165, 0, 0.7);
-        }
-
-        /* 内容区域 */
-        .content-section {
-            margin: 20px auto;
-            max-width: 90%;
-            padding: 20px;
-            z-index: 10;
-        }
-
-        /* 返回按钮 */
-        .back-button {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 100;
-            padding: 10px 20px;
-            background-color: rgba(255, 165, 0, 0.8);
-            color: white;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: bold;
-            box-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
-            transition: all 0.3s ease;
-        }
-
-        .back-button:hover {
-            background-color: rgba(255, 165, 0, 1);
-            transform: scale(1.05);
-        }
-
-        /* 上传表单相关样式 */
-        .admin-panel {
-            background: rgba(0, 0, 0, 0.7);
-            border-radius: 15px;
-            padding: 20px;
-            margin: 20px auto;
-            max-width: 600px;
-            box-shadow: 0 0 20px rgba(255, 165, 0, 0.4);
-        }
-
-        .admin-panel h3 {
-            color: #f8a300;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .password-form, .upload-form {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #e0e0e0;
-        }
-
-        .form-group input, .form-group textarea, .form-group select {
-            width: 100%;
-            padding: 10px;
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 165, 0, 0.4);
-            border-radius: 5px;
-            color: white;
-            font-size: 16px;
-        }
-
-        .form-group input[type="file"] {
-            padding: 10px 0;
-        }
-
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        button {
-            background-color: rgba(255, 165, 0, 0.8);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        button:hover {
-            background-color: rgba(255, 165, 0, 1);
-            transform: scale(1.05);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .upload-success {
-            color: #4CAF50;
-            text-align: center;
-            margin: 10px 0;
-            font-size: 18px;
-            font-weight: bold;
-        }
-
-        .upload-error {
-            color: #f44336;
-            text-align: center;
-            margin: 10px 0;
-        }
-
-        .image-preview {
-            max-width: 100%;
-            height: 200px;
-            margin: 10px 0;
-            border-radius: 5px;
-            object-fit: contain;
-            display: none;
-        }
-
-        /* 响应式设计 */
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 32px;
-            }
-            
-            .subtitle {
-                font-size: 18px;
-            }
-            
-            nav a {
-                padding: 12px 20px;
-                font-size: 16px;
-                margin: 5px;
-            }
-
-            .admin-panel {
-                max-width: 90%;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header h1 {
-                font-size: 24px;
-            }
-            
-            .subtitle {
-                font-size: 16px;
-            }
-            
-            nav {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            nav a {
-                padding: 10px 15px;
-                font-size: 14px;
-                margin: 5px;
-                width: 80%;
-            }
-            
-            .back-button {
-                top: 10px;
-                left: 10px;
-                padding: 8px 15px;
-                font-size: 14px;
-            }
-        }
-
-        /* 上传类型标记 - 隐藏但用于识别当前上传类型 */
-        #upload-type {
-            display: none;
-        }
-    </style>
-
-<!-- Astronomy v2 unified deep-space theme -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="上传天文摄影作品">
 <meta name="theme-color" content="#030712">
-<style id="v2-theme">
-:root{--v2-line:rgba(56,189,248,.35);--v2-soft:rgba(56,189,248,.16);--v2-cyan:#38bdf8;--v2-muted:#93a9c9}
-body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif!important;color:#e8f2ff!important;
- background:radial-gradient(1000px 560px at 82% -10%,rgba(37,99,235,.26),transparent 60%),
- radial-gradient(850px 520px at 6% 112%,rgba(124,58,237,.2),transparent 60%),
- linear-gradient(180deg,#02040c,#04102a 55%,#030712)!important;background-attachment:fixed!important}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
- background:linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);
- background-size:56px 56px}
-body>*{position:relative;z-index:1}
-h1,h2{letter-spacing:.08em;text-shadow:0 0 24px rgba(56,189,248,.45)}
-a{color:#7dd3fc}
-button,input,select,textarea{border-radius:11px!important}
-button{border:1px solid var(--v2-soft)!important;background:rgba(14,30,58,.75)!important;color:#e8f2ff!important;
- transition:border-color .2s,box-shadow .2s,transform .2s;cursor:pointer}
-button:hover{border-color:var(--v2-line)!important;box-shadow:0 0 16px rgba(56,189,248,.35);transform:translateY(-1px)}
-img{border-radius:14px}
-[class*="card"],[class*="panel"],[class*="container"],[class*="item"],[class*="box"]{
- border-color:var(--v2-soft)!important}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(56,189,248,.35);border-radius:99px}
-::-webkit-scrollbar-track{background:#030712}
-@media(max-width:640px){body{font-size:15px}h1{font-size:30px!important}}
-</style>
+<title>上传作品 - YPM电子天文馆</title>
+<link rel="stylesheet" href="assets/subpage.css">
 </head>
 <body>
-    <!-- 背景视频 -->
-    <video class="background-video" autoplay muted loop playsinline>
-        
-        您的浏览器不支持HTML5视频。
-    </video>
+<div class="grid-bg" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas>
+<div class="shell">
+<header class="topbar"><a class="brand" href="index.html"><i></i>YPM电子天文馆</a><nav class="mainnav" aria-label="主导航"><a class="" href="index.html">首页</a><a class="" href="astro-photography.html">星野</a><a class="" href="planets.html">行星</a><a class="" href="deep-space.html">深空</a><a class="active" href="manage.html">管理</a></nav><span id="clock">--:--:--</span></header>
 
-    <!-- 返回主页按钮 -->
-    <a href="index.html" class="back-button">返回首页</a>
-
-    <header>
-        <h1>YPM电子天文馆</h1>
-        <p class="subtitle" id="upload-subtitle">天文摄影作品上传</p>
-    </header>
-
-    <nav>
-        <a href="index.html">首页</a>
-    </nav>
-
-    <div class="content-section">
-        <div class="admin-panel">
-            <h3>管理员验证</h3>
-            <div id="password-section">
-                <div class="form-group">
-                    <label for="admin-password">请输入管理员密码：</label>
-                    <input type="password" id="admin-password">
-                </div>
-                <button id="verify-password">验证密码</button>
-                <p id="password-error" class="upload-error hidden">密码错误，请重试</p>
-            </div>
-            
-            <div id="upload-section" class="hidden">
-                <!-- 隐藏的上传类型标记 -->
-                <input type="hidden" id="upload-type" value="dso">
-                
-                <h3 id="upload-form-title">上传作品</h3>
-                <form id="upload-form" class="upload-form">
-                    <div class="form-group" id="category-group">
-                        <label for="category">选择类别：</label>
-                        <select id="category">
-                            <option value="nebulae">星云</option>
-                            <option value="galaxies">星系</option>
-                            <option value="clusters">星团</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="title">作品标题：</label>
-                        <input type="text" id="title" required>
-                    </div>
-                    <div class="form-group" id="location-group">
-                        <label for="location">拍摄地点：</label>
-                        <input type="text" id="location">
-                    </div>
-                    <div class="form-group">
-                        <label for="description">作品介绍：</label>
-                        <textarea id="description" required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="image-file">选择图片：</label>
-                        <input type="file" id="image-file" accept="image/*" required>
-                        <img id="image-preview" class="image-preview">
-                    </div>
-                    <button type="submit">上传作品</button>
-                </form>
-                <p id="upload-success" class="upload-success hidden">上传成功！</p>
-                <p id="upload-error" class="upload-error hidden">上传失败，请重试</p>
-            </div>
-        </div>
-    </div>
-
-    <script src="upload-handler.js"></script>
-    <script>
+<section class="hero"><div class="hero-grid"><div><div class="eyebrow">Upload · New Work</div><h1>上传<br>新作品</h1><p class="lead" id="upload-subtitle">天文摄影作品上传</p><p class="lead" style="margin-top:12px">把刚从夜空带回来的光，正式挂进天文馆。填写目标、地点与拍摄故事，<b>让照片不只是一张图</b>。</p><div class="chips"><span class="chip">深空天体</span><span class="chip">行星</span><span class="chip">星野摄影</span></div></div><div><img class="hero-img" src="photos/sun/2024-10-05-0801_0-CapObj_Surface_50_Sharp100_B1.0_C1.0_S1_N1_SUN-DeNoiseAI.png" alt="太阳黑子作品"></div></div></section>
+<div class="admin-layout"><aside class="panel" style="margin:0"><div class="kicker">Before Upload</div><h2 style="font-size:32px;margin:12px 0">上传前准备</h2><div class="steps"><div class="step"><b>1</b><div><h4>选最终版</h4><p>确认星点、色彩与裁切都已定稿。</p></div></div><div class="step"><b>2</b><div><h4>写清参数</h4><p>设备、曝光、叠加张数与拍摄地点都值得记录。</p></div></div><div class="step"><b>3</b><div><h4>检查预览</h4><p>选图后先看预览，确认没有选错文件。</p></div></div><div class="step"><b>4</b><div><h4>提交归档</h4><p>成功后会自动返回对应分类页面。</p></div></div></div></aside>
+<section class="admin-panel"><div class="kicker">Admin Access</div><h3>管理员验证</h3><p class="sub">验证通过后显示上传表单。</p><div id="password-section"><div class="form-group"><label for="admin-password">请输入管理员密码</label><input type="password" id="admin-password" autocomplete="current-password" placeholder="管理员密码"></div><button id="verify-password">验证并打开上传表单</button><p id="password-error" class="upload-error hidden">密码错误，请重试</p></div>
+<div id="upload-section" class="hidden"><input type="hidden" id="upload-type" value="dso"><h3 id="upload-form-title">上传作品</h3><p class="sub">带 * 的内容请完整填写，介绍里可以记录设备与曝光参数。</p><form id="upload-form" class="upload-form">
+<div class="form-group" id="category-group"><label for="category">选择类别</label><select id="category"><option value="nebulae">星云</option><option value="galaxies">星系</option><option value="clusters">星团</option></select></div>
+<div class="form-group"><label for="title">作品标题 *</label><input type="text" id="title" required placeholder="例如：猎户座大星云 M42"></div>
+<div class="form-group" id="location-group"><label for="location">拍摄地点</label><input type="text" id="location" placeholder="例如：深圳 · 五联"></div>
+<div class="form-group"><label for="description">作品介绍 *</label><textarea id="description" required placeholder="记录望远镜、相机、曝光时间、叠加张数与拍摄故事"></textarea></div>
+<div class="form-group"><label for="image-file">选择图片 *</label><input type="file" id="image-file" accept="image/*" required><img id="image-preview" class="image-preview" alt="上传图片预览"></div>
+<button type="submit">上传作品 ↗</button></form><p id="upload-success" class="upload-success hidden">上传成功！正在返回对应页面…</p><p id="upload-error" class="upload-error hidden">上传失败，请重试</p></div></section></div>
+<section class="panel"><div class="section-head"><div><div class="kicker">Story</div><h2>一张好介绍写什么</h2></div><p>观众看得见星云的形状，却看不见你等待的几个小时。把过程写下来，作品才完整。</p></div><div class="grid"><article class="card reveal"><span class="code">TARGET</span><h3>目标与距离</h3><p>它是什么、离地球多远、光走了多久。</p></article><article class="card reveal d1"><span class="code">GEAR</span><h3>设备与参数</h3><p>望远镜、相机、滤镜、单张曝光与总时长。</p></article><article class="card reveal d2"><span class="code">NIGHT</span><h3>那一夜</h3><p>地点、天气、月相，以及等待时发生的小事。</p></article></div></section>
+<footer>© 2025 YPM电子天文馆 · 抬头看星星，低头探宇宙</footer>
+</div>
+<script src="assets/subpage.js"></script>
+<script src="upload-handler.js"></script><script>
         // 密码验证
         async function verifyPassword() {
             const password = document.getElementById('admin-password').value;
@@ -551,4 +228,4 @@ img{border-radius:14px}
         });
     </script>
 </body>
-</html> 
+</html>
