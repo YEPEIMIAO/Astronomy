@@ -32,23 +32,11 @@
         // 密码验证
         async function verifyPassword() {
             const password = document.getElementById('admin-password').value;
-            console.log("管理页面 - 尝试验证密码:", password);
             
             try {
-                // 直接检查是否为正确密码
-                if (password === "***REMOVED***") {
-                    console.log("管理页面 - 密码直接匹配成功！");
-                    document.getElementById('password-section').style.display = 'none';
-                    document.getElementById('manage-section').classList.remove('hidden');
-                    
-                    // 加载所有作品数据
-                    loadAllData();
-                    return;
-                }
                 
                 // 使用安全的哈希比较方法验证密码
                 const isValid = await UploadHandler.verifyPassword(password);
-                console.log("管理页面 - 密码验证结果:", isValid);
                 
                 if (isValid) {
                     document.getElementById('password-section').style.display = 'none';
@@ -57,7 +45,6 @@
                     // 加载所有作品数据
                     loadAllData();
                 } else {
-                    console.log("管理页面 - 密码验证失败");
                     document.getElementById('password-error').classList.remove('hidden');
                 }
             } catch (error) {
@@ -135,7 +122,6 @@
                 try {
                     // 获取密码
                     const password = document.getElementById('admin-password').value;
-                    console.log("管理页面 - 删除使用密码:", password);
                     
                     // 调用删除函数
                     const result = await UploadHandler.deleteImage(id, type, password);
