@@ -49,3 +49,14 @@ MIT
   with hover zoom, facts panel, closing quote; reveal-on-scroll via IntersectionObserver
 - Performance: transform/opacity-only animation, rAF-throttled parallax, lazy images,
   off-screen Saturn rendering paused, prefers-reduced-motion respected, mobile layout
+
+## v3.1 (2026-12)
+
+- All secondary pages rebuilt in the homepage deep-space style, with richer
+  planet / deep-space / astrophotography content and mobile layouts.
+- Gallery captions now flow below each photo instead of overlaying it, so
+  card text is never clipped on the right.
+- Homepage hero now cycles Saturn, Jupiter, Mars, Venus, Mercury, Earth and
+  the Moon as local-texture 3D spheres, with arrows, dots, swipe and synced data.
+- Planet and Moon textures: [Solar System Scope](https://www.solarsystemscope.com/textures/),
+  licensed CC BY 4.0.

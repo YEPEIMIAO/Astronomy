@@ -145,12 +145,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
 .hero-grid{flex:1;display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:8px;padding:18px 0 8px}
 .hero-copy{position:relative;z-index:3;will-change:transform}
 .hero .eyebrow{text-align:left;animation:rise .9s .15s cubic-bezier(.2,.7,.2,1) both}
-.hero h1{text-align:left;font-size:clamp(52px,8.6vw,104px);line-height:1.04;margin:16px 0 14px;letter-spacing:.02em}
-.hero h1 .line{display:block;overflow:hidden}
-.hero h1 .line>span{display:block;animation:lineUp 1.05s cubic-bezier(.16,.84,.24,1) both}
-.hero h1 .line:nth-child(2)>span{animation-delay:.14s}
-.hero h1 .thin{font-weight:300;color:#dbeafe;-webkit-text-fill-color:#dbeafe;background:none}
-@keyframes lineUp{from{transform:translateY(112%)}to{transform:translateY(0)}}
+.hero h1{text-align:left;font-size:clamp(52px,8.6vw,104px);line-height:1.04;margin:16px 0 14px;letter-spacing:.02em;font-weight:800;animation:rise 1s .12s cubic-bezier(.16,.84,.24,1) both}
+.hero h1::selection,.hero h1 *::selection{background:rgba(56,189,248,.55);color:#fff;-webkit-text-fill-color:#fff}
+.hero h1 .line{display:block;font-weight:800}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .hero-sub{max-width:520px;color:#b9cbe8;font-size:clamp(15px,2vw,18px);line-height:1.9;letter-spacing:.06em;
   animation:rise .9s .5s cubic-bezier(.2,.7,.2,1) both}
@@ -179,6 +176,16 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
 .scroll-cue::after{content:"";display:block;width:1px;height:34px;margin:8px auto 0;
   background:linear-gradient(180deg,var(--cyan),transparent);animation:cue 2.1s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%,100%{transform:scaleY(.35);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+/* 天体轮播控件 */
+.carousel-controls{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px}
+.carousel-arrow{width:42px;height:42px;border-radius:50%;cursor:pointer;color:#bae6fd;background:rgba(10,22,44,.62);border:1px solid var(--line-soft);backdrop-filter:blur(10px);font-size:22px;line-height:1;transition:.25s}
+.carousel-arrow:hover,.carousel-arrow:focus-visible{border-color:var(--line);box-shadow:var(--glow);transform:translateY(-2px);outline:none}
+.carousel-dots{display:flex;gap:9px;align-items:center}
+.carousel-dot{width:9px;height:9px;padding:0;border-radius:99px;cursor:pointer;border:1px solid rgba(125,211,252,.65);background:transparent;transition:.3s}
+.carousel-dot.active{width:28px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan)}
+.carousel-name{min-width:92px;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.28em;color:var(--muted)}
+.hero-stats div{min-width:104px}.hero-stats strong{transition:opacity .25s,transform .25s}.hero-stats.switching strong{opacity:0;transform:translateY(6px)}
 /* 叙事段落 */
 .story{position:relative;padding:110px 0 30px}
 .kicker{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.44em;color:var(--cyan)}
@@ -249,8 +256,8 @@ footer{padding:34px 20px 40px}
         <div class="hero-copy" data-parallax="6">
           <div class="eyebrow">YPM · Electronic Planetarium</div>
           <h1>
-            <span class="line"><span>抬头，看见</span></span>
-            <span class="line"><span><span class="thin">138亿年</span>的星光</span></span>
+            <span class="line">抬头，看见</span>
+            <span class="line">138亿年的星光</span>
           </h1>
           <p class="hero-sub">这里是 <b>YPM电子天文馆</b>。每一张照片，都是我把望远镜对准夜空、
             在寒风里等来的光。行星、月面、太阳黑子——<b>宇宙不远，就在头顶。</b></p>
@@ -258,21 +265,27 @@ footer{padding:34px 20px 40px}
             <a class="btn primary" href="astro-photography.html">进入星野 ↗</a>
             <a class="btn ghost" href="#story">向下探索 ↓</a>
           </div>
-          <div class="hero-stats">
-            <div><span>SATURN / 距日</span><strong>9.58 AU</strong></div>
-            <div><span>ROTATION / 自转</span><strong>10.7 h</strong></div>
-            <div><span>MOONS / 已知卫星</span><strong>274</strong></div>
+          <div class="hero-stats" id="bodyStats" aria-live="polite">
+            <div><span id="statDistanceLabel">SATURN / 距日</span><strong id="statDistance">9.58 AU</strong></div>
+            <div><span>ROTATION / 自转</span><strong id="statRotation">10.7 h</strong></div>
+            <div><span id="statThirdLabel">MOONS / 已知卫星</span><strong id="statThird">274</strong></div>
           </div>
         </div>
 
         <div class="hero-visual" data-parallax="-10">
-          <div class="panel-head"><span><b>TARGET</b> · SATURN / 土星</span><span>LIVE 3D RENDER</span></div>
+          <div class="panel-head"><span><b>TARGET</b> · <span id="bodyTarget">SATURN / 土星</span></span><span>LIVE 3D RENDER</span></div>
           <div class="saturn-zone">
             <div class="orbit o2" aria-hidden="true"><i></i></div>
             <div class="orbit o1" aria-hidden="true"><i></i></div>
             <canvas id="saturn3d" tabindex="0" role="img"
-              aria-label="立体动态土星模型，可拖动旋转查看"></canvas>
-            <div class="saturn-hint" aria-hidden="true">DRAG TO ROTATE · 拖动旋转</div>
+              aria-label="立体动态天体模型，可拖动旋转，左右快速滑动切换天体"></canvas>
+            <div class="saturn-hint" aria-hidden="true">DRAG TO ROTATE · 拖动旋转 / 左右滑动切换</div>
+          </div>
+          <div class="carousel-controls" aria-label="天体轮播控制">
+            <button class="carousel-arrow" id="bodyPrev" type="button" aria-label="上一个天体">‹</button>
+            <div class="carousel-dots" id="bodyDots"></div>
+            <span class="carousel-name" id="bodyName">土星 · 1 / 7</span>
+            <button class="carousel-arrow" id="bodyNext" type="button" aria-label="下一个天体">›</button>
           </div>
         </div>
       </div>
@@ -342,7 +355,7 @@ footer{padding:34px 20px 40px}
     </div>
   </section>
 
-  <footer>© 2025 YPM电子天文馆 · 土星纹理 <a href="https://www.solarsystemscope.com/textures/" rel="noopener" style="color:inherit">Solar System Scope</a>（CC BY 4.0）</footer>
+  <footer>© 2025 YPM电子天文馆 · 天体纹理 <a href="https://www.solarsystemscope.com/textures/" rel="noopener" style="color:inherit">Solar System Scope</a>（CC BY 4.0）</footer>
 </div>
 
 
@@ -397,7 +410,7 @@ footer{padding:34px 20px 40px}
 <script src="assets/three.min.js"></script>
 <script>
 "use strict";
-/* 立体动态土星：Three.js 球体 + 光环，本地纹理（Solar System Scope, CC BY 4.0） */
+/* 立体动态天体轮播：Three.js 球体 + 土星光环，本地纹理（Solar System Scope, CC BY 4.0） */
 (() => {
   const canvas = document.getElementById("saturn3d");
   const zone = canvas.parentElement;
@@ -407,11 +420,11 @@ footer{padding:34px 20px 40px}
     d.textContent = msg;
     canvas.replaceWith(d);
   }
-  if (!window.THREE) { fallback("土星 3D 模型载入失败，请刷新页面重试。"); return; }
+  if (!window.THREE) { fallback("天体 3D 模型载入失败，请刷新页面重试。"); return; }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  } catch(e) { fallback("当前浏览器不支持 WebGL，无法显示立体土星。"); return; }
+  } catch(e) { fallback("当前浏览器不支持 WebGL，无法显示立体天体。"); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -449,13 +462,25 @@ footer{padding:34px 20px 40px}
   const loader = new THREE.TextureLoader();
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-  /* 行星本体 */
-  const planetTex = loader.load("assets/2k_saturn.jpg");
-  planetTex.encoding = THREE.sRGBEncoding;
-  planetTex.anisotropy = maxAniso;
+  /* 天体轮播数据：纹理全部本地化 */
+  const bodies = [
+    {id:"saturn", en:"SATURN", name:"土星", tex:"assets/2k_saturn.jpg", ring:true, scale:1, tilt:.24, distanceLabel:"SATURN / 距日", distance:"9.58 AU", rotation:"10.7 h", thirdLabel:"MOONS / 已知卫星", third:"274"},
+    {id:"jupiter", en:"JUPITER", name:"木星", tex:"assets/2k_jupiter.jpg", scale:1.08, tilt:.05, distanceLabel:"JUPITER / 距日", distance:"5.20 AU", rotation:"9.9 h", thirdLabel:"MOONS / 已知卫星", third:"95"},
+    {id:"mars", en:"MARS", name:"火星", tex:"assets/2k_mars.jpg", scale:.88, tilt:.44, distanceLabel:"MARS / 距日", distance:"1.52 AU", rotation:"24.6 h", thirdLabel:"MOONS / 已知卫星", third:"2"},
+    {id:"venus", en:"VENUS", name:"金星", tex:"assets/2k_venus_atmosphere.jpg", scale:.94, tilt:.05, distanceLabel:"VENUS / 距日", distance:"0.72 AU", rotation:"243 天 · 逆行", thirdLabel:"TEMP / 表面温度", third:"462°C"},
+    {id:"mercury", en:"MERCURY", name:"水星", tex:"assets/2k_mercury.jpg", scale:.8, tilt:.001, distanceLabel:"MERCURY / 距日", distance:"0.39 AU", rotation:"58.6 天", thirdLabel:"YEAR / 公转", third:"88 天"},
+    {id:"earth", en:"EARTH", name:"地球", tex:"assets/2k_earth_daymap.jpg", scale:.96, tilt:.41, distanceLabel:"EARTH / 距日", distance:"1.00 AU", rotation:"23.9 h", thirdLabel:"MOONS / 已知卫星", third:"1"},
+    {id:"moon", en:"MOON", name:"月球", tex:"assets/2k_moon.jpg", scale:.84, tilt:.12, distanceLabel:"MOON / 距地", distance:"38.4 万 km", rotation:"27.3 天", thirdLabel:"DIAMETER / 直径", third:"3,474 km"}
+  ];
+  const textures = bodies.map(body => {
+    const tex = loader.load(body.tex);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = maxAniso;
+    return tex;
+  });
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(1.35, 96, 96),
-    new THREE.MeshStandardMaterial({map: planetTex, roughness: 0.92, metalness: 0.0})
+    new THREE.MeshStandardMaterial({map: textures[0], roughness: 0.92, metalness: 0.0})
   );
   planet.castShadow = true;
   planet.receiveShadow = true;               // 接收光环投下的阴影
@@ -488,6 +513,44 @@ footer{padding:34px 20px 40px}
   });
   tilt.add(ring);
 
+  /* 轮播切换：箭头 / 圆点 / 左右快速滑动，数据同步更新 */
+  let bodyIndex = 0, switchAnim = 0;
+  const dotsWrap = document.getElementById("bodyDots");
+  const dots = bodies.map((body, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+    dot.setAttribute("aria-label", "切换到" + body.name);
+    dot.addEventListener("click", () => showBody(i));
+    dotsWrap.appendChild(dot);
+    return dot;
+  });
+  function showBody(next) {
+    bodyIndex = (next + bodies.length) % bodies.length;
+    const body = bodies[bodyIndex];
+    planet.material.map = textures[bodyIndex];
+    planet.material.needsUpdate = true;
+    ring.visible = !!body.ring;
+    tilt.rotation.z = body.tilt;
+    switchAnim = 1;
+    document.getElementById("bodyTarget").textContent = body.en + " / " + body.name;
+    document.getElementById("bodyName").textContent = body.name + " · " + (bodyIndex + 1) + " / " + bodies.length;
+    const stats = document.getElementById("bodyStats");
+    stats.classList.add("switching");
+    setTimeout(() => {
+      document.getElementById("statDistanceLabel").textContent = body.distanceLabel;
+      document.getElementById("statDistance").textContent = body.distance;
+      document.getElementById("statRotation").textContent = body.rotation;
+      document.getElementById("statThirdLabel").textContent = body.thirdLabel;
+      document.getElementById("statThird").textContent = body.third;
+      stats.classList.remove("switching");
+    }, 180);
+    dots.forEach((dot, i) => dot.classList.toggle("active", i === bodyIndex));
+    canvas.setAttribute("aria-label", "立体动态" + body.name + "模型，可拖动旋转，左右快速滑动切换天体");
+  }
+  document.getElementById("bodyPrev").addEventListener("click", () => showBody(bodyIndex - 1));
+  document.getElementById("bodyNext").addEventListener("click", () => showBody(bodyIndex + 1));
+
   /* 尺寸自适应 */
   function resize(){
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -502,10 +565,10 @@ footer{padding:34px 20px 40px}
   addEventListener("resize", resize, {passive:true});
 
   /* 拖动旋转（带惯性）+ 键盘方向键 */
-  let dragging = false, px = 0, py = 0;
+  let dragging = false, px = 0, py = 0, startX = 0, startY = 0, startT = 0;
   let velY = 0, velX = 0, rotY = -0.35, rotX = 0;
   canvas.addEventListener("pointerdown", e => {
-    dragging = true; px = e.clientX; py = e.clientY;
+    dragging = true; px = startX = e.clientX; py = startY = e.clientY; startT = performance.now();
     velY = velX = 0;
     canvas.setPointerCapture(e.pointerId);
   });
@@ -517,12 +580,19 @@ footer{padding:34px 20px 40px}
     rotX = Math.max(-0.65, Math.min(0.65, rotX + dy * 0.005));
     velY = dx * 0.008; velX = dy * 0.005;
   });
-  const endDrag = () => { dragging = false; };
+  const endDrag = e => {
+    if (dragging && e && typeof e.clientX === "number") {
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 82 && Math.abs(dx) > Math.abs(dy) * 1.35 && performance.now() - startT < 520)
+        showBody(bodyIndex + (dx < 0 ? 1 : -1));
+    }
+    dragging = false;
+  };
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
   canvas.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft")  { rotY -= 0.18; e.preventDefault(); }
-    if (e.key === "ArrowRight") { rotY += 0.18; e.preventDefault(); }
+    if (e.key === "ArrowLeft")  { showBody(bodyIndex - 1); e.preventDefault(); }
+    if (e.key === "ArrowRight") { showBody(bodyIndex + 1); e.preventDefault(); }
     if (e.key === "ArrowUp")    { rotX = Math.max(-0.65, rotX - 0.1); e.preventDefault(); }
     if (e.key === "ArrowDown")  { rotX = Math.min( 0.65, rotX + 0.1); e.preventDefault(); }
   });
@@ -545,6 +615,10 @@ footer{padding:34px 20px 40px}
     system.rotation.y = rotY;
     system.rotation.x = rotX;
     system.position.y = reduced ? 0 : Math.sin(now * 0.0006) * 0.045;  // 缓慢浮动
+    if (switchAnim > 0) switchAnim = Math.max(0, switchAnim - dt * 2.4);
+    const targetScale = bodies[bodyIndex].scale * (1 - Math.sin(switchAnim * Math.PI) * 0.12);
+    planet.scale.setScalar(targetScale);
+    ring.scale.setScalar(bodies[bodyIndex].scale);
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
