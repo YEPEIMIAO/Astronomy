@@ -1,27 +1,17 @@
 // 上传处理模块
 const UploadHandler = {
     // 安全哈希密码（使用SHA-256加密的密码）
-    // 这是"abcd8899"的哈希值
-    passwordHash: "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+    passwordHash: "5bd21ba64ac7f81e577a66beb6abf2bfd73f18d14d6fd7acc11f7cf730ee3153",
     
     // 验证密码 - 简化版本，确保能够正确验证
     verifyPassword: async function(inputPassword) {
-        console.log("验证密码:", inputPassword);
         
-        // 直接检查是否为正确密码
-        if (inputPassword === "abcd8899") {
-            console.log("密码直接匹配成功！");
-            return true;
-        }
         
         // 如果不是直接匹配，尝试哈希比较
         try {
             const hashedInput = await this.sha256(inputPassword);
-            console.log("输入密码哈希值:", hashedInput);
-            console.log("存储的哈希值:", this.passwordHash);
             
             const result = hashedInput === this.passwordHash;
-            console.log("哈希比较结果:", result);
             return result;
         } catch (error) {
             console.error("密码哈希过程出错:", error);
@@ -109,22 +99,13 @@ const UploadHandler = {
     
     // 删除图片
     deleteImage: async function(id, type, password) {
-        console.log("删除图片 - ID:", id, "类型:", type, "密码:", password);
         
         // 验证密码
         try {
             // 直接检查是否为正确密码
-            let passwordValid = false;
-            if (password === "abcd8899") {
-                console.log("删除操作 - 密码直接匹配成功！");
-                passwordValid = true;
-            } else {
-                passwordValid = await this.verifyPassword(password);
-                console.log("删除操作 - 密码验证结果:", passwordValid);
-            }
+            let passwordValid = await this.verifyPassword(password);
             
             if (!passwordValid) {
-                console.log("删除操作 - 密码验证失败");
                 return {
                     success: false,
                     error: "密码错误"
