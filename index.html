@@ -6,7 +6,7 @@
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="YPM电子天文馆 — 星野、作品、行星、深空与天文冷知识的交互式天文站">
+<meta name="description" content="YPM电子天文馆 — 星野、行星、深空与天文冷知识的交互式天文站">
 <meta name="theme-color" content="#030712">
 <title>YPM电子天文馆</title>
 <style>
@@ -57,7 +57,7 @@ h1{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.06em;margin:10
   filter:drop-shadow(0 0 22px rgba(56,189,248,.35))}
 .subtitle{color:var(--muted);font-size:clamp(13px,2.4vw,16px);letter-spacing:.22em}
 /* 导航卡片 */
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:34px 0 8px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 8px}
 nav a{position:relative;text-decoration:none;color:var(--text);padding:20px 16px;border-radius:16px;
   background:var(--panel);border:1px solid var(--line-soft);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;overflow:hidden}
@@ -286,7 +286,7 @@ html.resizing h1{filter:none!important}
           <p class="hero-sub">这里是 <b>YPM电子天文馆</b>。每一张照片，都是我把望远镜对准夜空、
             在寒风里等来的光。行星、月面、太阳黑子——<b>宇宙不远，就在头顶。</b></p>
           <div class="hero-cta">
-            <a class="btn primary" href="works.html">查看作品 ↗</a>
+            <a class="btn primary" href="planets.html#user-planets">查看作品 ↗</a>
             <a class="btn ghost" href="#story">向下探索 ↓</a>
           </div>
           <div class="hero-stats" id="bodyStats" aria-live="polite">
@@ -316,10 +316,9 @@ html.resizing h1{filter:none!important}
 
       <nav aria-label="主导航">
         <a href="astro-photography.html" id="btn-xingye"><span class="code">SEC.01</span><span class="arrow">↗</span><span class="name">星野</span><span class="desc">银河、流星与星野风光</span></a>
-        <a href="works.html" id="btn-works"><span class="code">SEC.02</span><span class="arrow">↗</span><span class="name">作品</span><span class="desc">我拍的行星、太阳与月球</span></a>
-        <a href="planets.html" id="btn-xingxing"><span class="code">SEC.03</span><span class="arrow">↗</span><span class="name">行星</span><span class="desc">太阳系八大行星巡览</span></a>
-        <a href="deep-space.html" id="btn-shenkong"><span class="code">SEC.04</span><span class="arrow">↗</span><span class="name">深空</span><span class="desc">星云、星系与深空天体</span></a>
-        <a href="manage.html" id="btn-manage"><span class="code">SEC.05</span><span class="arrow">↗</span><span class="name">管理</span><span class="desc">作品上传与内容管理</span></a>
+        <a href="planets.html" id="btn-xingxing"><span class="code">SEC.02</span><span class="arrow">↗</span><span class="name">行星</span><span class="desc">太阳系八大行星巡览</span></a>
+        <a href="deep-space.html" id="btn-shenkong"><span class="code">SEC.03</span><span class="arrow">↗</span><span class="name">深空</span><span class="desc">星云、星系与深空天体</span></a>
+        <a href="manage.html" id="btn-manage"><span class="code">SEC.04</span><span class="arrow">↗</span><span class="name">管理</span><span class="desc">作品上传与内容管理</span></a>
       </nav>
     </div>
     <div class="scroll-cue" aria-hidden="true">SCROLL</div>
@@ -334,19 +333,19 @@ html.resizing h1{filter:none!important}
         下面这些，都是那一瞬被留住的样子。点开任意一张，可以放大看细节。</p>
 
       <div class="showcase">
-        <a class="shot reveal" href="works.html">
+        <a class="shot reveal" href="planets.html#user-planets">
           <img src="photos/moon/2.1__3556x5429___100___-Topaz_DeNoise_AI.jpg" alt="月球表面特写" loading="lazy">
           <span class="shade"></span><span class="go">↗</span>
           <span class="meta"><span class="code">MOON · 月球</span><span class="name">月面</span>
           <span class="desc">38万公里外，环形山与月海的矿物色彩</span></span>
         </a>
-        <a class="shot reveal d1" href="works.html">
+        <a class="shot reveal d1" href="planets.html#user-planets">
           <img src="photos/sun/2024-10-05-0801_0-CapObj_Surface_50_Sharp100_B1.0_C1.0_S1_N1_SUN-DeNoiseAI.png" alt="太阳黑子特写" loading="lazy">
           <span class="shade"></span><span class="go">↗</span>
           <span class="meta"><span class="code">SUN · 太阳</span><span class="name">黑子</span>
           <span class="desc">比地球还大的磁场风暴，在光球层翻涌</span></span>
         </a>
-        <a class="shot reveal d2" href="works.html">
+        <a class="shot reveal d2" href="planets.html#user-planets">
           <img src="photos/planets/2023-10-30_AS3___-0.10_____100_______-100.png" alt="木星" loading="lazy">
           <span class="shade"></span><span class="go">↗</span>
           <span class="meta"><span class="code">JUPITER · 木星</span><span class="name">巨行星</span>
