@@ -27,3 +27,10 @@ python3 -m http.server 8000
 
 ## License
 MIT
+
+## v2 (2026-12)
+- Rebuilt home page: deep-space tech theme, glassmorphism panels, star-chart grid, glowing outlines
+- Saturn rendered with pure CSS gradients (no external texture, no broken images)
+- Canvas starfield with twinkle, drift and occasional meteors
+- Astronomy-facts carousel with progress bar, pause, prev/next and keyboard support
+- Fully responsive; other pages share the unified theme
