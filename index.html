@@ -425,9 +425,9 @@ footer{padding:34px 20px 40px}
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   } catch(e) { fallback("当前浏览器不支持 WebGL，无法显示立体天体。"); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -442,7 +442,7 @@ footer{padding:34px 20px 40px}
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.75);
   sun.position.set(5, 3.2, 4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -4; sun.shadow.camera.right = 4;
   sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 20;
@@ -460,7 +460,7 @@ footer{padding:34px 20px 40px}
   scene.add(system);
 
   const loader = new THREE.TextureLoader();
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
 
   /* 天体轮播数据：纹理全部本地化 */
   const bodies = [
@@ -479,7 +479,7 @@ footer{padding:34px 20px 40px}
     return tex;
   });
   const planet = new THREE.Mesh(
-    new THREE.SphereGeometry(1.35, 96, 96),
+    new THREE.SphereGeometry(1.35, 64, 48),
     new THREE.MeshStandardMaterial({map: textures[0], roughness: 0.92, metalness: 0.0})
   );
   planet.castShadow = true;
@@ -488,7 +488,7 @@ footer{padding:34px 20px 40px}
 
   /* 光环：径向 UV 映射 alpha 纹理 */
   const R_IN = 1.58, R_OUT = 3.0;
-  const ringGeo = new THREE.RingGeometry(R_IN, R_OUT, 180, 1);
+  const ringGeo = new THREE.RingGeometry(R_IN, R_OUT, 128, 1);
   {
     const pos = ringGeo.attributes.position, uv = ringGeo.attributes.uv;
     const v = new THREE.Vector3();
@@ -531,6 +531,7 @@ footer{padding:34px 20px 40px}
     planet.material.map = textures[bodyIndex];
     planet.material.needsUpdate = true;
     ring.visible = !!body.ring;
+    if (typeof fitCamera === "function" && lastW) fitCamera();
     tilt.rotation.z = body.tilt;
     switchAnim = 1;
     document.getElementById("bodyTarget").textContent = body.en + " / " + body.name;
@@ -551,18 +552,33 @@ footer{padding:34px 20px 40px}
   document.getElementById("bodyPrev").addEventListener("click", () => showBody(bodyIndex - 1));
   document.getElementById("bodyNext").addEventListener("click", () => showBody(bodyIndex + 1));
 
-  /* 尺寸自适应 */
-  function resize(){
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.position.z = camera.aspect < 1.15 ? 8.6 : 7.4;
+  /* 尺寸自适应：按当前天体包围半径算相机距离，任何窗口比例都不裁切；
+     resize 用 rAF 合并节流，尺寸没变不重设画布（重设会重分配显存，是卡顿主因） */
+  const camDir = new THREE.Vector3(0, 1.55, 7.4).normalize();
+  let lastW = 0, lastH = 0, resizeRaf = null;
+  function fitCamera(){
+    const body = bodies[bodyIndex];
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const rW = (body.ring ? 3.12 : 1.45 * body.scale) * 1.04;  // 横向包围半径（光环外径 3.0）
+    const rH = (body.ring ? 2.05 : 1.45 * body.scale) * 1.04;  // 纵向（光环倾斜后投影更矮）
+    const dist = Math.max(7.56, rW / (tanV * camera.aspect), rH / tanV);
+    camera.position.copy(camDir).multiplyScalar(dist);
+    camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }
+  function resize(){
+    resizeRaf = null;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h || (w === lastW && h === lastH)) return;
+    lastW = w; lastH = h;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    fitCamera();
+  }
+  function queueResize(){ if (!resizeRaf) resizeRaf = requestAnimationFrame(resize); }
   resize();
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(zone);
-  addEventListener("resize", resize, {passive:true});
+  if (window.ResizeObserver) new ResizeObserver(queueResize).observe(zone);
+  addEventListener("resize", queueResize, {passive:true});
 
   /* 拖动旋转（带惯性）+ 键盘方向键 */
   let dragging = false, px = 0, py = 0, startX = 0, startY = 0, startT = 0;
@@ -598,15 +614,19 @@ footer{padding:34px 20px 40px}
   });
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let last = performance.now(), visible = true;
+  let last = performance.now(), visible = true, rafId = null;
+  function setRunning(on){
+    if (on && rafId === null) { last = performance.now(); rafId = requestAnimationFrame(frame); }
+    if (!on && rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+  }
   if (window.IntersectionObserver)
-    new IntersectionObserver(en => { visible = en[0].isIntersecting; }).observe(canvas);
+    new IntersectionObserver(en => { visible = en[0].isIntersecting; setRunning(visible && !document.hidden); }).observe(canvas);
+  document.addEventListener("visibilitychange", () => setRunning(visible && !document.hidden));
 
   function frame(now){
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (!visible) return;
     if (!reduced) planet.rotation.y += dt * 0.14;      // 自转
     if (!dragging) {                                    // 惯性衰减
       rotY += velY; rotX = Math.max(-0.65, Math.min(0.65, rotX + velX));
@@ -621,7 +641,7 @@ footer{padding:34px 20px 40px}
     ring.scale.setScalar(bodies[bodyIndex].scale);
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(frame);
+  setRunning(true);
 })();
 </script>
 
@@ -697,7 +717,7 @@ tickClock(); setInterval(tickClock,1000);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W,H,stars=[],meteor=null;
   function resize(){
-    const dpr = Math.min(devicePixelRatio||1,2);
+    const dpr = Math.min(devicePixelRatio||1,1.5);
     W = innerWidth; H = innerHeight;
     cv.width = W*dpr; cv.height = H*dpr;
     cv.style.width = W+"px"; cv.style.height = H+"px";
@@ -710,7 +730,9 @@ tickClock(); setInterval(tickClock,1000);
       hue:Math.random()<.18?"167,139,250":Math.random()<.3?"125,211,252":"226,240,255"
     }));
   }
-  resize(); addEventListener("resize",resize,{passive:true});
+  resize();
+  let starResizeRaf=null;
+  addEventListener("resize",()=>{ if(!starResizeRaf) starResizeRaf=requestAnimationFrame(()=>{starResizeRaf=null;resize();}); },{passive:true});
   function frame(t){
     ctx.clearRect(0,0,W,H);
     for(const s of stars){
@@ -718,10 +740,8 @@ tickClock(); setInterval(tickClock,1000);
       s.x += s.drift; if(s.x<0)s.x=W; if(s.x>W)s.x=0;
       ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7);
       ctx.fillStyle = `rgba(${s.hue},${a})`;
-      ctx.shadowBlur = s.r>1.2?8:0; ctx.shadowColor = `rgba(${s.hue},.9)`;
       ctx.fill();
     }
-    ctx.shadowBlur = 0;
     if(!meteor && Math.random()<.003)
       meteor = {x:Math.random()*W*.7+W*.2,y:Math.random()*H*.3,vx:-(7+Math.random()*5),vy:4+Math.random()*3,life:1};
     if(meteor){
@@ -734,7 +754,7 @@ tickClock(); setInterval(tickClock,1000);
       m.x+=m.vx; m.y+=m.vy; m.life-=.012;
       if(m.life<=0||m.x<0||m.y>H) meteor=null;
     }
-    if(!reduced) requestAnimationFrame(frame);
+    if(!reduced && !document.hidden) requestAnimationFrame(frame); else if(!reduced) setTimeout(()=>requestAnimationFrame(frame),500);
   }
   requestAnimationFrame(frame);
 })();
