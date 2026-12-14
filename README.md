@@ -34,3 +34,10 @@ MIT
 - Canvas starfield with twinkle, drift and occasional meteors
 - Astronomy-facts carousel with progress bar, pause, prev/next and keyboard support
 - Fully responsive; other pages share the unified theme
+
+## v2.1 (2026-12)
+- Home-page Saturn is now a real-time 3D model (Three.js, bundled locally in `assets/`):
+  textured sphere + alpha-mapped rings, axial tilt, self-rotation, drag-to-rotate with
+  inertia, warm sunlight with planet/ring shadows
+- Saturn textures (`assets/2k_saturn.jpg`, `assets/2k_saturn_ring_alpha.png`) by
+  [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed CC BY 4.0

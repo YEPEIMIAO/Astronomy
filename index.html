@@ -72,28 +72,19 @@ nav a:hover .arrow{transform:translate(3px,-3px)}
 .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;
   font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.28em;color:var(--muted)}
 .panel-head b{color:var(--cyan);font-weight:600}
-/* 土星（纯 CSS 渐变，无外链纹理） */
-.saturn-zone{position:relative;height:340px;display:grid;place-items:center}
-.orbit{position:absolute;border:1px dashed rgba(125,211,252,.22);border-radius:50%;animation:spin 46s linear infinite}
-.orbit.o1{width:300px;height:300px}.orbit.o2{width:390px;height:390px;animation-duration:80s;animation-direction:reverse}
+/* 土星 3D（Three.js + 本地纹理） */
+.saturn-zone{position:relative;height:360px;display:grid;place-items:center}
+.orbit{position:absolute;border:1px dashed rgba(125,211,252,.18);border-radius:50%;animation:spin 46s linear infinite;pointer-events:none}
+.orbit.o1{width:310px;height:310px}.orbit.o2{width:400px;height:400px;animation-duration:80s;animation-direction:reverse}
 .orbit i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
 .orbit.o2 i{background:var(--violet);box-shadow:0 0 12px var(--violet);width:6px;height:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.saturn{position:relative;width:190px;height:190px;animation:float 7s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
-.planet{position:absolute;inset:0;border-radius:50%;
-  background:
-    radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 42%),
-    repeating-linear-gradient(178deg,#f6d9a0 0 14px,#eec27f 14px 26px,#dcb26e 26px 38px,#f2d49c 38px 52px);
-  box-shadow:inset -34px -22px 60px rgba(90,55,10,.55),inset 14px 12px 34px rgba(255,246,220,.5),
-    0 0 60px rgba(251,191,36,.28),0 0 130px rgba(56,189,248,.18)}
-.ring{position:absolute;left:50%;top:50%;width:330px;height:330px;border-radius:50%;
-  transform:translate(-50%,-50%) rotateX(74deg) rotateZ(-14deg);
-  background:radial-gradient(circle,transparent 52%,rgba(226,204,160,.16) 56%,rgba(240,220,180,.75) 62%,
-    rgba(210,185,140,.35) 68%,rgba(245,230,200,.85) 74%,rgba(200,175,130,.25) 82%,transparent 88%);
-  -webkit-mask:linear-gradient(180deg,#000 49.6%,transparent 50.4%);mask:linear-gradient(180deg,#000 49.6%,transparent 50.4%)}
-.ring.front{-webkit-mask:linear-gradient(180deg,transparent 49.6%,#000 50.4%);mask:linear-gradient(180deg,transparent 49.6%,#000 50.4%);z-index:2}
-.planet{z-index:1}
+#saturn3d{position:relative;z-index:1;width:100%;height:100%;max-width:560px;display:block;cursor:grab;touch-action:none;outline:none}
+#saturn3d:active{cursor:grabbing}
+#saturn3d:focus-visible{box-shadow:0 0 0 2px var(--cyan);border-radius:14px}
+.saturn-hint{position:absolute;z-index:2;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.3em;color:var(--muted);pointer-events:none}
+.saturn-fallback{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:14px;line-height:1.8;padding:0 20px}
 .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 .readout div{border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;background:rgba(3,10,26,.45)}
 .readout span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.24em;color:var(--muted)}
@@ -117,14 +108,14 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
 @media(max-width:820px){
   nav{grid-template-columns:repeat(2,1fr)}
   .stage{grid-template-columns:1fr}
-  .saturn-zone{height:300px}
+  .saturn-zone{height:320px}
   .orbit.o2{width:320px;height:320px}
   .topbar .coords{display:none}
 }
 @media(max-width:420px){
   .readout{grid-template-columns:1fr 1fr}
-  .ring{width:280px;height:280px}
-  .saturn{width:160px;height:160px}
+  .saturn-zone{height:290px}
+  .orbit.o1{width:250px;height:250px}.orbit.o2{width:300px;height:300px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -157,14 +148,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
   <main class="stage">
     <section class="panel" aria-label="土星观测面板">
       <div class="panel-head"><span><b>TARGET</b> · SATURN / 土星</span><span>LIVE RENDER</span></div>
-      <div class="saturn-zone" aria-hidden="true">
-        <div class="orbit o2"><i></i></div>
-        <div class="orbit o1"><i></i></div>
-        <div class="saturn">
-          <div class="ring"></div>
-          <div class="planet"></div>
-          <div class="ring front"></div>
-        </div>
+      <div class="saturn-zone">
+        <div class="orbit o2" aria-hidden="true"><i></i></div>
+        <div class="orbit o1" aria-hidden="true"><i></i></div>
+        <canvas id="saturn3d" tabindex="0" role="img"
+          aria-label="立体动态土星模型，可拖动旋转查看"></canvas>
+        <div class="saturn-hint" aria-hidden="true">DRAG TO ROTATE · 拖动旋转</div>
       </div>
       <div class="readout">
         <div><span>DISTANCE / 距日</span><strong>9.58 AU</strong></div>
@@ -187,8 +176,165 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18e
     </section>
   </main>
 
-  <footer>© 2025 YPM电子天文馆 · 所有权利保留</footer>
+  <footer>© 2025 YPM电子天文馆 · 土星纹理 <a href="https://www.solarsystemscope.com/textures/" rel="noopener" style="color:inherit">Solar System Scope</a>（CC BY 4.0）</footer>
 </div>
+
+<script src="assets/three.min.js"></script>
+<script>
+"use strict";
+/* 立体动态土星：Three.js 球体 + 光环，本地纹理（Solar System Scope, CC BY 4.0） */
+(() => {
+  const canvas = document.getElementById("saturn3d");
+  const zone = canvas.parentElement;
+  function fallback(msg){
+    const d = document.createElement("div");
+    d.className = "saturn-fallback";
+    d.textContent = msg;
+    canvas.replaceWith(d);
+  }
+  if (!window.THREE) { fallback("土星 3D 模型载入失败，请刷新页面重试。"); return; }
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  } catch(e) { fallback("当前浏览器不支持 WebGL，无法显示立体土星。"); return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 1.55, 7.4);
+  camera.lookAt(0, 0, 0);
+
+  /* 光照：暖色主光（投阴影）+ 环境光 + 青色轮廓光 */
+  scene.add(new THREE.AmbientLight(0x8899bb, 0.32));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 1.75);
+  sun.position.set(5, 3.2, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -4; sun.shadow.camera.right = 4;
+  sun.shadow.camera.top = 4; sun.shadow.camera.bottom = -4;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 20;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  const rim = new THREE.PointLight(0x38bdf8, 0.55, 30);
+  rim.position.set(-6, -1.5, -4);
+  scene.add(rim);
+
+  const system = new THREE.Group();          // 拖动旋转层
+  const tilt = new THREE.Group();            // 轴倾角层
+  tilt.rotation.z = 0.24;                    // 约 14° 视觉倾斜（真实轴倾角 26.7°）
+  tilt.rotation.x = 0.06;
+  system.add(tilt);
+  scene.add(system);
+
+  const loader = new THREE.TextureLoader();
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  /* 行星本体 */
+  const planetTex = loader.load("assets/2k_saturn.jpg");
+  planetTex.encoding = THREE.sRGBEncoding;
+  planetTex.anisotropy = maxAniso;
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(1.35, 96, 96),
+    new THREE.MeshStandardMaterial({map: planetTex, roughness: 0.92, metalness: 0.0})
+  );
+  planet.castShadow = true;
+  planet.receiveShadow = true;               // 接收光环投下的阴影
+  tilt.add(planet);
+
+  /* 光环：径向 UV 映射 alpha 纹理 */
+  const R_IN = 1.58, R_OUT = 3.0;
+  const ringGeo = new THREE.RingGeometry(R_IN, R_OUT, 180, 1);
+  {
+    const pos = ringGeo.attributes.position, uv = ringGeo.attributes.uv;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      uv.setXY(i, (v.length() - R_IN) / (R_OUT - R_IN), 0.5);
+    }
+  }
+  const ringTex = loader.load("assets/2k_saturn_ring_alpha.png");
+  ringTex.encoding = THREE.sRGBEncoding;
+  ringTex.anisotropy = maxAniso;
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({
+    map: ringTex, transparent: true, alphaTest: 0.02,
+    side: THREE.DoubleSide, roughness: 0.85, metalness: 0.0,
+    depthWrite: false
+  }));
+  ring.rotation.x = -Math.PI / 2;            // 躺平到赤道面
+  ring.receiveShadow = true;                 // 接收行星投下的阴影
+  ring.castShadow = true;
+  ring.customDepthMaterial = new THREE.MeshDepthMaterial({
+    depthPacking: THREE.RGBADepthPacking, map: ringTex, alphaTest: 0.35
+  });
+  tilt.add(ring);
+
+  /* 尺寸自适应 */
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.position.z = camera.aspect < 1.15 ? 8.6 : 7.4;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(zone);
+  addEventListener("resize", resize, {passive:true});
+
+  /* 拖动旋转（带惯性）+ 键盘方向键 */
+  let dragging = false, px = 0, py = 0;
+  let velY = 0, velX = 0, rotY = -0.35, rotX = 0;
+  canvas.addEventListener("pointerdown", e => {
+    dragging = true; px = e.clientX; py = e.clientY;
+    velY = velX = 0;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = e.clientX; py = e.clientY;
+    rotY += dx * 0.008;
+    rotX = Math.max(-0.65, Math.min(0.65, rotX + dy * 0.005));
+    velY = dx * 0.008; velX = dy * 0.005;
+  });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft")  { rotY -= 0.18; e.preventDefault(); }
+    if (e.key === "ArrowRight") { rotY += 0.18; e.preventDefault(); }
+    if (e.key === "ArrowUp")    { rotX = Math.max(-0.65, rotX - 0.1); e.preventDefault(); }
+    if (e.key === "ArrowDown")  { rotX = Math.min( 0.65, rotX + 0.1); e.preventDefault(); }
+  });
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last = performance.now(), visible = true;
+  if (window.IntersectionObserver)
+    new IntersectionObserver(en => { visible = en[0].isIntersecting; }).observe(canvas);
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!visible) return;
+    if (!reduced) planet.rotation.y += dt * 0.14;      // 自转
+    if (!dragging) {                                    // 惯性衰减
+      rotY += velY; rotX = Math.max(-0.65, Math.min(0.65, rotX + velX));
+      velY *= 0.94; velX *= 0.94;
+    }
+    system.rotation.y = rotY;
+    system.rotation.x = rotX;
+    system.position.y = reduced ? 0 : Math.sin(now * 0.0006) * 0.045;  // 缓慢浮动
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 
 <script>
 "use strict";
