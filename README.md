@@ -41,3 +41,11 @@ MIT
   inertia, warm sunlight with planet/ring shadows
 - Saturn textures (`assets/2k_saturn.jpg`, `assets/2k_saturn_ring_alpha.png`) by
   [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed CC BY 4.0
+
+## v3 (2026-12)
+- Full-screen deep-space hero: nebula layers with mouse/scroll parallax, staggered
+  entrance animation, huge gradient headline, 3D Saturn as the hero visual
+- Scroll storytelling: chapter headline, photo showcase cards (moon/sun/Jupiter)
+  with hover zoom, facts panel, closing quote; reveal-on-scroll via IntersectionObserver
+- Performance: transform/opacity-only animation, rAF-throttled parallax, lazy images,
+  off-screen Saturn rendering paused, prefers-reduced-motion respected, mobile layout
