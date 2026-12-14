@@ -354,11 +354,37 @@
             }
         }
     </style>
+
+<!-- Astronomy v2 unified deep-space theme -->
+<meta name="theme-color" content="#030712">
+<style id="v2-theme">
+:root{--v2-line:rgba(56,189,248,.35);--v2-soft:rgba(56,189,248,.16);--v2-cyan:#38bdf8;--v2-muted:#93a9c9}
+body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif!important;color:#e8f2ff!important;
+ background:radial-gradient(1000px 560px at 82% -10%,rgba(37,99,235,.26),transparent 60%),
+ radial-gradient(850px 520px at 6% 112%,rgba(124,58,237,.2),transparent 60%),
+ linear-gradient(180deg,#02040c,#04102a 55%,#030712)!important;background-attachment:fixed!important}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
+ background:linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);
+ background-size:56px 56px}
+body>*{position:relative;z-index:1}
+h1,h2{letter-spacing:.08em;text-shadow:0 0 24px rgba(56,189,248,.45)}
+a{color:#7dd3fc}
+button,input,select,textarea{border-radius:11px!important}
+button{border:1px solid var(--v2-soft)!important;background:rgba(14,30,58,.75)!important;color:#e8f2ff!important;
+ transition:border-color .2s,box-shadow .2s,transform .2s;cursor:pointer}
+button:hover{border-color:var(--v2-line)!important;box-shadow:0 0 16px rgba(56,189,248,.35);transform:translateY(-1px)}
+img{border-radius:14px}
+[class*="card"],[class*="panel"],[class*="container"],[class*="item"],[class*="box"]{
+ border-color:var(--v2-soft)!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(56,189,248,.35);border-radius:99px}
+::-webkit-scrollbar-track{background:#030712}
+@media(max-width:640px){body{font-size:15px}h1{font-size:30px!important}}
+</style>
 </head>
 <body>
     <!-- 背景视频 -->
     <video class="background-video" autoplay muted loop playsinline>
-        <source src="" type="video/mp4">
+        
         您的浏览器不支持HTML5视频。
     </video>
 

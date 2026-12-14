@@ -1,727 +1,351 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YPM电子天文馆</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
-            background-color: #000;
-            color: white;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background: linear-gradient(to bottom, #000000, #0a0a2a 80%);
-        }
-
-        /* 背景视频设置 */
-        .background-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: -1;
-            opacity: 0.4; /* 调整透明度 */
-            filter: brightness(0.3) saturate(1.2); /* 调整亮度和饱和度 */
-        }
-
-        /* 背景星星效果 */
-        .stars {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            overflow: hidden;
-        }
-
-        .star {
-            position: absolute;
-            background-color: white;
-            border-radius: 50%;
-            animation: twinkle var(--duration) infinite ease-in-out;
-        }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; }
-            50% { opacity: 1; }
-        }
-
-        header {
-            text-align: center;
-            padding: 20px 0;
-            z-index: 10;
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
-            position: relative;
-        }
-
-        header h1 {
-            font-size: 52px;
-            color: #f8a300;
-            text-shadow: 0 0 15px rgba(248, 163, 0, 0.7), 0 0 30px rgba(248, 163, 0, 0.4);
-            margin: 0;
-            letter-spacing: 2px;
-            font-weight: 600;
-            animation: glow 3s infinite alternate;
-        }
-
-        @keyframes glow {
-            0% { text-shadow: 0 0 15px rgba(248, 163, 0, 0.7), 0 0 30px rgba(248, 163, 0, 0.4); }
-            100% { text-shadow: 0 0 20px rgba(248, 163, 0, 0.9), 0 0 40px rgba(248, 163, 0, 0.6); }
-        }
-
-        nav {
-            text-align: center;
-            margin: 20px 0 30px 0;
-            z-index: 10;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        /* 按钮样式和动效 */
-        nav a {
-            margin: 10px;
-            padding: 15px 30px;
-            background: linear-gradient(135deg, rgba(255, 165, 0, 0.7), rgba(255, 69, 0, 0.7));
-            color: white;
-            text-decoration: none;
-            border-radius: 50px;
-            font-size: 20px;
-            font-weight: bold;
-            box-shadow: 0 0 15px rgba(255, 165, 0, 0.7), 0 0 30px rgba(255, 165, 0, 0.3);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-block;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-        }
-
-        nav a:before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: 0.5s;
-            z-index: -1;
-        }
-
-        nav a:hover:before {
-            left: 100%;
-        }
-
-        nav a:hover {
-            transform: scale(1.15) rotate(2deg);
-            box-shadow: 0 0 25px rgba(255, 165, 0, 0.9), 0 0 50px rgba(255, 165, 0, 0.5);
-        }
-
-        /* Saturn System */
-        #saturn-container {
-            margin: 40px auto;
-            position: relative;
-            width: 400px;
-            height: 400px;
-            perspective: 1500px;
-            max-width: 95vw;
-            max-height: 95vw;
-            overflow: visible; /* 确保卫星不被遮挡 */
-        }
-
-        /* 加载提示 */
-        .loading-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #f8a300;
-            font-size: 18px;
-        }
-
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid rgba(248, 163, 0, 0.3);
-            border-radius: 50%;
-            border-top-color: #f8a300;
-            animation: spin 1s linear infinite;
-            margin-bottom: 15px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* 天文冷知识区域 */
-        .fact-container {
-            margin: 30px auto;
-            padding: 25px;
-            max-width: 800px;
-            width: 90%;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 20px;
-            box-shadow: 0 0 30px rgba(255, 165, 0, 0.15);
-            text-align: center;
-            z-index: 10;
-            position: relative;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255, 165, 0, 0.2);
-        }
-
-        .fact-title {
-            color: #f8a300;
-            font-size: 26px;
-            margin-bottom: 15px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
-        }
-
-        .fact-content {
-            font-size: 19px;
-            line-height: 1.7;
-            color: #e8e8e8;
-            min-height: 90px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* 淡入淡出动画 */
-        @keyframes fadeEffect {
-            0% { opacity: 0; transform: translateY(10px); }
-            10% { opacity: 1; transform: translateY(0); }
-            90% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(-10px); }
-        }
-
-        .fade {
-            animation: fadeEffect 8s ease infinite;
-        }
-
-        footer {
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            text-align: center;
-            padding: 12px;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.5), transparent);
-            color: #ccc;
-            z-index: 10;
-            font-size: 14px;
-        }
-
-        /* 响应式设计 */
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 36px;
-            }
-            
-            nav a {
-                padding: 12px 22px;
-                font-size: 18px;
-                margin: 6px;
-            }
-            
-            #saturn-container {
-                width: 350px;
-                height: 350px;
-            }
-
-            .fact-title {
-                font-size: 22px;
-            }
-
-            .fact-content {
-                font-size: 17px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            header h1 {
-                font-size: 28px;
-            }
-            
-            nav a {
-                padding: 10px 18px;
-                font-size: 16px;
-                margin: 5px;
-                width: 75%;
-            }
-            
-            nav {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            #saturn-container {
-                width: 280px;
-                height: 280px;
-            }
-
-            .fact-title {
-                font-size: 18px;
-            }
-
-            .fact-content {
-                font-size: 15px;
-                min-height: 120px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="YPM电子天文馆 — 星野、行星、深空与天文冷知识的交互式天文站">
+<meta name="theme-color" content="#030712">
+<title>YPM电子天文馆</title>
+<style>
+:root{
+  --bg:#030712; --panel:rgba(13,25,48,.55); --panel2:rgba(10,20,40,.72);
+  --line:rgba(56,189,248,.35); --line-soft:rgba(56,189,248,.16);
+  --cyan:#38bdf8; --blue:#60a5fa; --violet:#a78bfa; --amber:#fbbf24;
+  --text:#e8f2ff; --muted:#93a9c9;
+  --glow:0 0 18px rgba(56,189,248,.35), inset 0 0 18px rgba(56,189,248,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100svh;color:var(--text);overflow-x:hidden;
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(37,99,235,.28), transparent 60%),
+    radial-gradient(900px 550px at 8% 110%, rgba(124,58,237,.22), transparent 60%),
+    linear-gradient(180deg,#02040c 0%,#04102a 55%,#030712 100%);
+}
+/* 星图网格 */
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background:
+    linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.055) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 80% at 50% 40%,#000 30%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 40%,#000 30%,transparent 100%);}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:28px 20px 36px;
+  display:flex;flex-direction:column;min-height:100svh}
+/* 顶栏 */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.topbar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;
+  box-shadow:0 0 10px #34d399;margin-right:8px;animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+/* 标题 */
+header{text-align:center;padding:34px 0 6px}
+.eyebrow{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.5em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.06em;margin:10px 0 8px;
+  background:linear-gradient(92deg,#fff 10%,#7dd3fc 45%,#a78bfa 80%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(56,189,248,.35))}
+.subtitle{color:var(--muted);font-size:clamp(13px,2.4vw,16px);letter-spacing:.22em}
+/* 导航卡片 */
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 8px}
+nav a{position:relative;text-decoration:none;color:var(--text);padding:20px 16px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--line-soft);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;overflow:hidden}
+nav a::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(125,211,252,.14) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .6s ease}
+nav a:hover,nav a:focus-visible{transform:translateY(-4px);border-color:var(--line);box-shadow:var(--glow);outline:none}
+nav a:hover::before{transform:translateX(120%)}
+nav .code{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:var(--cyan)}
+nav .name{display:block;font-size:24px;font-weight:700;margin:8px 0 6px;letter-spacing:.3em}
+nav .desc{font-size:12.5px;color:var(--muted);line-height:1.6}
+nav .arrow{position:absolute;right:16px;top:16px;color:var(--cyan);transition:transform .25s}
+nav a:hover .arrow{transform:translate(3px,-3px)}
+/* 主面板 */
+.stage{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px;flex:1}
+.panel{position:relative;border-radius:20px;background:var(--panel);border:1px solid var(--line-soft);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:22px;overflow:hidden}
+.panel::after{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.7}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.28em;color:var(--muted)}
+.panel-head b{color:var(--cyan);font-weight:600}
+/* 土星（纯 CSS 渐变，无外链纹理） */
+.saturn-zone{position:relative;height:340px;display:grid;place-items:center}
+.orbit{position:absolute;border:1px dashed rgba(125,211,252,.22);border-radius:50%;animation:spin 46s linear infinite}
+.orbit.o1{width:300px;height:300px}.orbit.o2{width:390px;height:390px;animation-duration:80s;animation-direction:reverse}
+.orbit i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.orbit.o2 i{background:var(--violet);box-shadow:0 0 12px var(--violet);width:6px;height:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.saturn{position:relative;width:190px;height:190px;animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
+.planet{position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 42%),
+    repeating-linear-gradient(178deg,#f6d9a0 0 14px,#eec27f 14px 26px,#dcb26e 26px 38px,#f2d49c 38px 52px);
+  box-shadow:inset -34px -22px 60px rgba(90,55,10,.55),inset 14px 12px 34px rgba(255,246,220,.5),
+    0 0 60px rgba(251,191,36,.28),0 0 130px rgba(56,189,248,.18)}
+.ring{position:absolute;left:50%;top:50%;width:330px;height:330px;border-radius:50%;
+  transform:translate(-50%,-50%) rotateX(74deg) rotateZ(-14deg);
+  background:radial-gradient(circle,transparent 52%,rgba(226,204,160,.16) 56%,rgba(240,220,180,.75) 62%,
+    rgba(210,185,140,.35) 68%,rgba(245,230,200,.85) 74%,rgba(200,175,130,.25) 82%,transparent 88%);
+  -webkit-mask:linear-gradient(180deg,#000 49.6%,transparent 50.4%);mask:linear-gradient(180deg,#000 49.6%,transparent 50.4%)}
+.ring.front{-webkit-mask:linear-gradient(180deg,transparent 49.6%,#000 50.4%);mask:linear-gradient(180deg,transparent 49.6%,#000 50.4%);z-index:2}
+.planet{z-index:1}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.readout div{border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;background:rgba(3,10,26,.45)}
+.readout span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.24em;color:var(--muted)}
+.readout strong{display:block;margin-top:5px;font-size:16px;color:#bae6fd;font-variant-numeric:tabular-nums}
+/* 冷知识 */
+.fact-panel{display:flex;flex-direction:column}
+.fact-title{font-size:22px;letter-spacing:.34em;margin:14px 0 4px}
+.fact-title em{font-style:normal;color:var(--amber);text-shadow:0 0 16px rgba(251,191,36,.6)}
+#factDisplay{flex:1;display:flex;align-items:center;font-size:clamp(17px,2.6vw,21px);line-height:1.95;
+  color:#dbeafe;padding:22px 4px;transition:opacity .45s ease,transform .45s ease}
+#factDisplay.out{opacity:0;transform:translateY(10px)}
+.progress{height:3px;border-radius:99px;background:rgba(56,189,248,.15);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 10px var(--cyan)}
+.controls{display:flex;align-items:center;gap:10px;margin-top:16px}
+.controls button{cursor:pointer;color:var(--text);background:rgba(14,30,58,.7);border:1px solid var(--line-soft);
+  border-radius:11px;padding:9px 16px;font-size:14px;transition:.2s}
+.controls button:hover{border-color:var(--line);box-shadow:var(--glow)}
+.counter{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);letter-spacing:.2em}
+footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18em;padding-top:26px}
+@media(max-width:820px){
+  nav{grid-template-columns:repeat(2,1fr)}
+  .stage{grid-template-columns:1fr}
+  .saturn-zone{height:300px}
+  .orbit.o2{width:320px;height:320px}
+  .topbar .coords{display:none}
+}
+@media(max-width:420px){
+  .readout{grid-template-columns:1fr 1fr}
+  .ring{width:280px;height:280px}
+  .saturn{width:160px;height:160px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
-    <!-- 背景视频 -->
-    <video class="background-video" autoplay muted loop playsinline>
-        <source src="" type="video/mp4">
-        您的浏览器不支持HTML5视频。
-    </video>
+<div class="grid-bg" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <span><span class="dot"></span>OBSERVATORY ONLINE</span>
+    <span class="coords">RA 05h 35m · DEC −05° 23′ · SOL SYSTEM</span>
+    <span id="clock">--:--:--</span>
+  </div>
 
-    <!-- 背景星星 -->
-    <div class="stars" id="stars"></div>
+  <header>
+    <div class="eyebrow">YPM · Electronic Planetarium</div>
+    <h1>YPM电子天文馆</h1>
+    <p class="subtitle">抬 头 看 星 星 · 低 头 探 宇 宙</p>
+  </header>
 
-    <header>
-        <h1>YPM电子天文馆</h1>
-    </header>
+  <nav aria-label="主导航">
+    <a href="astro-photography.html" id="btn-xingye"><span class="code">SEC.01</span><span class="arrow">↗</span><span class="name">星野</span><span class="desc">星野摄影与夜空记录</span></a>
+    <a href="planets.html" id="btn-xingxing"><span class="code">SEC.02</span><span class="arrow">↗</span><span class="name">行星</span><span class="desc">太阳系八大行星巡览</span></a>
+    <a href="deep-space.html" id="btn-shenkong"><span class="code">SEC.03</span><span class="arrow">↗</span><span class="name">深空</span><span class="desc">星云、星系与深空天体</span></a>
+    <a href="manage.html" id="btn-manage"><span class="code">SEC.04</span><span class="arrow">↗</span><span class="name">管理</span><span class="desc">作品上传与内容管理</span></a>
+  </nav>
 
-    <nav>
-        <a href="astro-photography.html" id="btn-xingye">星野</a>
-        <a href="planets.html" id="btn-xingxing">行星</a>
-        <a href="deep-space.html" id="btn-shenkong">深空</a>
-        <a href="manage.html" id="btn-manage">管理</a>
-    </nav>
-
-    <!-- 3D土星和卫星系统 -->
-    <div id="saturn-container">
-        <div class="loading-container" id="loading-indicator">
-            <div class="loading-spinner"></div>
-            <div>加载中...</div>
+  <main class="stage">
+    <section class="panel" aria-label="土星观测面板">
+      <div class="panel-head"><span><b>TARGET</b> · SATURN / 土星</span><span>LIVE RENDER</span></div>
+      <div class="saturn-zone" aria-hidden="true">
+        <div class="orbit o2"><i></i></div>
+        <div class="orbit o1"><i></i></div>
+        <div class="saturn">
+          <div class="ring"></div>
+          <div class="planet"></div>
+          <div class="ring front"></div>
         </div>
-    </div>
+      </div>
+      <div class="readout">
+        <div><span>DISTANCE / 距日</span><strong>9.58 AU</strong></div>
+        <div><span>DAY / 自转周期</span><strong>10.7 h</strong></div>
+        <div><span>MOONS / 已知卫星</span><strong>274</strong></div>
+      </div>
+    </section>
 
-    <!-- 天文冷知识展示区 -->
-    <div class="fact-container">
-        <h3 class="fact-title">天文冷知识</h3>
-        <p class="fact-content fade" id="factDisplay">载入中...</p>
-    </div>
+    <section class="panel fact-panel" aria-label="天文冷知识">
+      <div class="panel-head"><span><b>DATA FEED</b> · ASTRONOMY FACTS</span><span>AUTO 8s</span></div>
+      <h2 class="fact-title">天文<em>冷知识</em></h2>
+      <p id="factDisplay" aria-live="polite">载入中…</p>
+      <div class="progress" aria-hidden="true"><i id="factBar"></i></div>
+      <div class="controls">
+        <button type="button" id="factPrev" aria-label="上一条">‹ 上一条</button>
+        <button type="button" id="factToggle" aria-label="暂停自动切换">⏸ 暂停</button>
+        <button type="button" id="factNext" aria-label="下一条">下一条 ›</button>
+        <span class="counter" id="factCounter">-- / --</span>
+      </div>
+    </section>
+  </main>
 
-    <footer>
-        <p>&copy; 2025 YPM电子天文馆 | 所有权利保留</p>
-    </footer>
+  <footer>© 2025 YPM电子天文馆 · 所有权利保留</footer>
+</div>
 
-    <script>
-        // 直接嵌入天文冷知识数据
-        const astronomyFacts = [
-            "太阳光需要8分钟20秒才能到达地球，意味着你看到的太阳光其实是8分钟前的样子。",
-            "如果你在月球上跳跃，你能在空中停留更久，因为月球的重力是地球的六分之一。",
-            "木星的'大红斑'已经存在了至少350年，而且它的直径足够容纳三个地球。",
-            "特斯拉跑车被送上太空，它已经以约2万公里每小时的速度飞向了火星轨道。",
-            "冥王星的最大卫星卡戎，尺寸几乎和冥王星一样，它们相互绕着共同的质量中心旋转。",
-            "在地球上能看到的最大恒星，称为'UY Scuti'，它的直径约为太阳的1700倍。",
-            "宇宙中最热的地方并非恒星表面，而是超大质量黑洞的'事件视界'附近。",
-            "我们今天看到的许多星星，其实并不是它们当前的模样，而是它们几万甚至几百万年前的样子。",
-            "土星的环其实是由冰和岩石碎片组成的，它们有时甚至会形成短暂的'环雨'。",
-            "虽然土星和木星都是气态行星，但土星的密度如此低，它实际上比水还轻。",
-            "月亮上有一种奇怪的现象，称为'月震'，它是由月球的潮汐变动引起的。",
-            "恒星的一生从巨大的气体云开始，经过核聚变点燃后，最终死亡成白矮星、超新星或者黑洞。",
-            "如果你在太空中看地球，它将像一个蓝色的宝石悬挂在黑暗的背景中。",
-            "宇宙的年龄大约是138亿年，而地球的年龄大约是46亿年。",
-            "火星上的大气层比地球薄得多，但它的天空看起来呈现出一种黄红色的光辉。",
-            "天王星的自转轴几乎与轨道平面垂直，这意味着它的季节变化极为奇特。",
-            "你知道吗？在太空中，人的泪水并不会像在地球上一样下落，它们会形成小球，漂浮在眼睛周围。",
-            "牛郎星和织女星的距离大约是25光年，而它们的亮度是我们夜空中最亮的几颗星之一。",
-            "超新星爆发时，短短几秒钟的时间内，它会释放出相当于太阳一生中所发出的所有能量。",
-            "如果你站在太阳系的边缘，宇宙的背景辐射将会以大约2.7K的温度冷却到几乎与绝对零度接近。",
-            "月亮曾经离地球更近，而随着时间的推移，它每年约离地球3.8厘米。",
-            "冥王星并不是唯一的矮行星，其他类似的天体在太阳系外缘也存在。",
-            "土星的卫星泰坦拥有浓密的大气层，甚至比地球的天气系统还复杂。",
-            "太阳的核心温度高达1500万摄氏度，而它的表面温度大约是5500摄氏度。",
-            "从太空中看，地球的形状像一个略微扁平的球体，这是因为地球自转造成的离心力。",
-            "火星上存在着巨大的峡谷和火山，最大的火山名为奥林匹斯山，高达22公里，是太阳系最高的山。",
-            "银河系包含约1000亿颗恒星，而宇宙中的银河系数量超过了1000亿个。",
-            "月亮的背面从未被人类直接看见过，直到20世纪60年代末，探测器才首次拍摄到它的影像。",
-            "金星的表面温度非常高，足以熔化铅，主要是由于浓厚的二氧化碳大气层造成的温室效应。",
-            "火星的重力是地球的38%，所以你能轻松地跳得更高。",
-            "宇航员在太空中会经历骨质疏松和肌肉萎缩，因为他们的身体不再受到重力的影响。",
-            "太阳系内最小的行星是水星，且它的表面温度差异极大，白天和夜晚的温差可达600°C。",
-            "木星的质量约为地球的318倍，但它的密度比地球低得多，因此它浮在水上。",
-            "地球周围的磁场能够有效地保护我们免受太阳风和宇宙辐射的伤害。",
-            "某些星系的中心可能存在巨大的黑洞，它们的质量可达到数十亿倍太阳的质量。",
-            "地球上的水并非地球独有，科学家在其他行星的卫星上也发现了液态水的证据。",
-            "天文学家认为，宇宙的物质主要由'暗物质'和'暗能量'构成，而这两者目前尚未被直接探测到。",
-            "光年是一个距离单位，表示光在一年中传播的距离，约为9.46万亿公里。",
-            "离我们最近的恒星是比邻星，距离地球仅4.24光年，它是猎犬座中的一颗红矮星。",
-            "月亮的表面被陨石撞击坑覆盖，这是由于缺乏大气层来保护它免受外来物体的撞击。",
-            "光线的速度约为299,792,458米每秒，这使得它能在1秒钟内绕地球七圈半。",
-            "一颗超新星爆发时，可以释放出比整个银河系还要多的能量。",
-            "星座是人类为了便于辨识而定义的一组恒星，而这些星星实际上彼此相距甚远。",
-            "黑洞是宇宙中最密集的天体，它们的引力强到连光线也无法逃脱。",
-            "水星没有大气层，因此它的表面温度极端，白天可高达430°C，夜晚则降至-180°C。",
-            "地球的引力在不同地方略有不同，靠近赤道的地方因为自转的离心力而稍微轻一些。",
-            "土星的卫星恩克拉多斯可能拥有地下海洋，科学家认为这里可能适合生命存在。",
-            "太阳的质量占据了整个太阳系99.86%的质量，几乎所有物质都集中在它的周围。",
-            "火星上曾经有水流过的痕迹，这些证据让科学家认为火星曾经适宜生命生存。",
-            "在遥远的星系中，有些星星的年龄甚至比银河系还要大。",
-            "金星有着强烈的温室效应，温度常年高达450°C，足以蒸发铅。",
-            "太阳的光从内部向外传播，可能需要数十万年的时间才能穿过太阳的核心。",
-            "从太空望去，地球呈现出鲜艳的蓝色，而月亮则显得灰白无光。",
-            "科学家们已经发现宇宙中有一些星系的星际介质非常稀薄，几乎没有物质存在。",
-            "黑洞的'事件视界'是一个无法逃脱的区域，它是黑洞的界限。"
-        ];
-        
-        let currentFactIndex = 0;
-        const factDisplay = document.getElementById("factDisplay");
+<script>
+"use strict";
+const astronomyFacts = [
+  "太阳光需要8分钟20秒才能到达地球，意味着你看到的太阳光其实是8分钟前的样子。",
+  "如果你在月球上跳跃，你能在空中停留更久，因为月球的重力是地球的六分之一。",
+  "木星的'大红斑'已经存在了至少350年，而且它的直径足够容纳三个地球。",
+  "特斯拉跑车被送上太空，它已经以约2万公里每小时的速度飞向了火星轨道。",
+  "冥王星的最大卫星卡戎，尺寸几乎和冥王星一样，它们相互绕着共同的质量中心旋转。",
+  "在地球上能看到的最大恒星，称为'UY Scuti'，它的直径约为太阳的1700倍。",
+  "宇宙中最热的地方并非恒星表面，而是超大质量黑洞的'事件视界'附近。",
+  "我们今天看到的许多星星，其实并不是它们当前的模样，而是它们几万甚至几百万年前的样子。",
+  "土星的环其实是由冰和岩石碎片组成的，它们有时甚至会形成短暂的'环雨'。",
+  "虽然土星和木星都是气态行星，但土星的密度如此低，它实际上比水还轻。",
+  "月亮上有一种奇怪的现象，称为'月震'，它是由月球的潮汐变动引起的。",
+  "恒星的一生从巨大的气体云开始，经过核聚变点燃后，最终死亡成白矮星、超新星或者黑洞。",
+  "如果你在太空中看地球，它将像一个蓝色的宝石悬挂在黑暗的背景中。",
+  "宇宙的年龄大约是138亿年，而地球的年龄大约是46亿年。",
+  "火星上的大气层比地球薄得多，但它的天空看起来呈现出一种黄红色的光辉。",
+  "天王星的自转轴几乎与轨道平面垂直，这意味着它的季节变化极为奇特。",
+  "你知道吗？在太空中，人的泪水并不会像在地球上一样下落，它们会形成小球，漂浮在眼睛周围。",
+  "牛郎星和织女星的距离大约是25光年，而它们的亮度是我们夜空中最亮的几颗星之一。",
+  "超新星爆发时，短短几秒钟的时间内，它会释放出相当于太阳一生中所发出的所有能量。",
+  "如果你站在太阳系的边缘，宇宙的背景辐射将会以大约2.7K的温度冷却到几乎与绝对零度接近。",
+  "月亮曾经离地球更近，而随着时间的推移，它每年约离地球3.8厘米。",
+  "冥王星并不是唯一的矮行星，其他类似的天体在太阳系外缘也存在。",
+  "土星的卫星泰坦拥有浓密的大气层，甚至比地球的天气系统还复杂。",
+  "太阳的核心温度高达1500万摄氏度，而它的表面温度大约是5500摄氏度。",
+  "从太空中看，地球的形状像一个略微扁平的球体，这是因为地球自转造成的离心力。",
+  "火星上存在着巨大的峡谷和火山，最大的火山名为奥林匹斯山，高达22公里，是太阳系最高的山。",
+  "银河系包含约1000亿颗恒星，而宇宙中的银河系数量超过了1000亿个。",
+  "月亮的背面从未被人类直接看见过，直到20世纪60年代末，探测器才首次拍摄到它的影像。",
+  "金星的表面温度非常高，足以熔化铅，主要是由于浓厚的二氧化碳大气层造成的温室效应。",
+  "火星的重力是地球的38%，所以你能轻松地跳得更高。",
+  "宇航员在太空中会经历骨质疏松和肌肉萎缩，因为他们的身体不再受到重力的影响。",
+  "太阳系内最小的行星是水星，且它的表面温度差异极大，白天和夜晚的温差可达600°C。",
+  "木星的质量约为地球的318倍，但它的密度比地球低得多，因此它浮在水上。",
+  "地球周围的磁场能够有效地保护我们免受太阳风和宇宙辐射的伤害。",
+  "某些星系的中心可能存在巨大的黑洞，它们的质量可达到数十亿倍太阳的质量。",
+  "地球上的水并非地球独有，科学家在其他行星的卫星上也发现了液态水的证据。",
+  "天文学家认为，宇宙的物质主要由'暗物质'和'暗能量'构成，而这两者目前尚未被直接探测到。",
+  "光年是一个距离单位，表示光在一年中传播的距离，约为9.46万亿公里。",
+  "离我们最近的恒星是比邻星，距离地球仅4.24光年，它是猎犬座中的一颗红矮星。",
+  "月亮的表面被陨石撞击坑覆盖，这是由于缺乏大气层来保护它免受外来物体的撞击。",
+  "光线的速度约为299,792,458米每秒，这使得它能在1秒钟内绕地球七圈半。",
+  "一颗超新星爆发时，可以释放出比整个银河系还要多的能量。",
+  "星座是人类为了便于辨识而定义的一组恒星，而这些星星实际上彼此相距甚远。",
+  "黑洞是宇宙中最密集的天体，它们的引力强到连光线也无法逃脱。",
+  "水星没有大气层，因此它的表面温度极端，白天可高达430°C，夜晚则降至-180°C。",
+  "地球的引力在不同地方略有不同，靠近赤道的地方因为自转的离心力而稍微轻一些。",
+  "土星的卫星恩克拉多斯可能拥有地下海洋，科学家认为这里可能适合生命存在。",
+  "太阳的质量占据了整个太阳系99.86%的质量，几乎所有物质都集中在它的周围。",
+  "火星上曾经有水流过的痕迹，这些证据让科学家认为火星曾经适宜生命生存。",
+  "在遥远的星系中，有些星星的年龄甚至比银河系还要大。",
+  "金星有着强烈的温室效应，温度常年高达450°C，足以蒸发铅。",
+  "太阳的光从内部向外传播，可能需要数十万年的时间才能穿过太阳的核心。",
+  "从太空望去，地球呈现出鲜艳的蓝色，而月亮则显得灰白无光。",
+  "科学家们已经发现宇宙中有一些星系的星际介质非常稀薄，几乎没有物质存在。",
+  "黑洞的'事件视界'是一个无法逃脱的区域，它是黑洞的界限。"
+];
 
-        // 显示下一个冷知识
-        function showNextFact() {
-            factDisplay.classList.remove("fade");
-            // 触发DOM重绘
-            void factDisplay.offsetWidth;
-            factDisplay.textContent = astronomyFacts[currentFactIndex];
-            factDisplay.classList.add("fade");
-            
-            currentFactIndex = (currentFactIndex + 1) % astronomyFacts.length;
-        }
+/* 时钟 */
+const clockEl = document.getElementById("clock");
+const tickClock = () => clockEl.textContent =
+  new Date().toLocaleTimeString("zh-CN",{hour12:false});
+tickClock(); setInterval(tickClock,1000);
 
-        // 创建背景星星
-        function createStars() {
-            const starsContainer = document.getElementById("stars");
-            const starCount = window.innerWidth < 600 ? 100 : 200;
-            
-            for (let i = 0; i < starCount; i++) {
-                const star = document.createElement("div");
-                star.className = "star";
-                
-                // 随机大小
-                const size = Math.random() * 2 + 1;
-                star.style.width = `${size}px`;
-                star.style.height = `${size}px`;
-                
-                // 随机位置
-                star.style.left = `${Math.random() * 100}%`;
-                star.style.top = `${Math.random() * 100}%`;
-                
-                // 随机闪烁持续时间
-                const duration = Math.random() * 3 + 2;
-                star.style.setProperty('--duration', `${duration}s`);
-                
-                starsContainer.appendChild(star);
-            }
-        }
+/* 星空画布：闪烁 + 缓慢漂移 + 偶发流星 */
+(() => {
+  const cv = document.getElementById("stars"), ctx = cv.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W,H,stars=[],meteor=null;
+  function resize(){
+    const dpr = Math.min(devicePixelRatio||1,2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+"px"; cv.style.height = H+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.min(260, Math.floor(W*H/6500));
+    stars = Array.from({length:n},()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.4+.3, p:Math.random()*Math.PI*2,
+      s:.4+Math.random()*1.2, drift:(Math.random()-.5)*.015,
+      hue:Math.random()<.18?"167,139,250":Math.random()<.3?"125,211,252":"226,240,255"
+    }));
+  }
+  resize(); addEventListener("resize",resize,{passive:true});
+  function frame(t){
+    ctx.clearRect(0,0,W,H);
+    for(const s of stars){
+      const a = .35 + .65*Math.abs(Math.sin(t*.0006*s.s + s.p));
+      s.x += s.drift; if(s.x<0)s.x=W; if(s.x>W)s.x=0;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7);
+      ctx.fillStyle = `rgba(${s.hue},${a})`;
+      ctx.shadowBlur = s.r>1.2?8:0; ctx.shadowColor = `rgba(${s.hue},.9)`;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    if(!meteor && Math.random()<.003)
+      meteor = {x:Math.random()*W*.7+W*.2,y:Math.random()*H*.3,vx:-(7+Math.random()*5),vy:4+Math.random()*3,life:1};
+    if(meteor){
+      const m = meteor, tx = m.x-m.vx*14, ty = m.y-m.vy*14;
+      const g = ctx.createLinearGradient(m.x,m.y,tx,ty);
+      g.addColorStop(0,`rgba(255,255,255,${.9*m.life})`);
+      g.addColorStop(1,"rgba(125,211,252,0)");
+      ctx.strokeStyle=g; ctx.lineWidth=2; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(m.x,m.y); ctx.lineTo(tx,ty); ctx.stroke();
+      m.x+=m.vx; m.y+=m.vy; m.life-=.012;
+      if(m.life<=0||m.x<0||m.y>H) meteor=null;
+    }
+    if(!reduced) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 
-        // 使用Three.js创建真正的3D土星系统
-        function initSaturnSystem() {
-            // 引入Three.js库
-            const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js';
-            document.head.appendChild(script);
-
-            script.onload = function() {
-                // 创建场景、相机和渲染器
-                const scene = new THREE.Scene();
-                const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
-                
-                const container = document.getElementById('saturn-container');
-                const containerWidth = container.clientWidth;
-                const containerHeight = container.clientHeight;
-                
-                // 隐藏加载指示器
-                const loadingIndicator = document.getElementById('loading-indicator');
-                
-                const renderer = new THREE.WebGLRenderer({ 
-                    antialias: true,
-                    alpha: true 
-                });
-                renderer.setSize(containerWidth, containerHeight);
-                renderer.setClearColor(0x000000, 0); // 透明背景
-                container.appendChild(renderer.domElement);
-
-                // 设置相机位置 - 调整为更好的视角
-                camera.position.z = 6;
-                
-                // 创建土星 - 使用简单的颜色材质作为备用
-                const saturnGeometry = new THREE.SphereGeometry(1.2, 128, 128); // 增加分段数提高细节
-                const fallbackMaterial = new THREE.MeshPhongMaterial({
-                    color: 0xf3c87c,
-                    specular: 0x666666,
-                    shininess: 15,
-                    bumpScale: 0.05
-                });
-                
-                const saturn = new THREE.Mesh(saturnGeometry, fallbackMaterial);
-                
-                // 土星稍微扁平化
-                saturn.scale.y = 0.92; // 调整扁平度使其更接近真实土星
-                scene.add(saturn);
-                
-                // 添加土星大气光环效果
-                const saturnAtmosphereGeometry = new THREE.SphereGeometry(1.21, 128, 128);
-                const saturnAtmosphereMaterial = new THREE.MeshPhongMaterial({
-                    color: 0xffeedd,
-                    transparent: true,
-                    opacity: 0.15,
-                    side: THREE.FrontSide
-                });
-                const saturnAtmosphere = new THREE.Mesh(saturnAtmosphereGeometry, saturnAtmosphereMaterial);
-                saturn.add(saturnAtmosphere);
-                
-                // 尝试加载纹理
-                new THREE.TextureLoader().load(
-                    'https://www.solarsystemscope.com/textures/download/2k_saturn.jpg',
-                    function(texture) {
-                        // 纹理加载成功，应用到土星
-                        texture.anisotropy = renderer.capabilities.getMaxAnisotropy(); // 提高纹理质量
-                        
-                        // 创建凹凸贴图增加土星表面的细节
-                        new THREE.TextureLoader().load(
-                            'https://i.ibb.co/4PBY1VW/saturn-bump.jpg',
-                            function(bumpMap) {
-                                saturn.material = new THREE.MeshPhongMaterial({
-                                    map: texture,
-                                    bumpMap: bumpMap,
-                                    bumpScale: 0.05,
-                                    specular: 0x333333, // 增加光泽
-                                    shininess: 25       // 增加反光度
-                                });
-                            },
-                            undefined,
-                            function(err) {
-                                // 即使凹凸贴图加载失败，仍使用纹理
-                                saturn.material = new THREE.MeshPhongMaterial({
-                                    map: texture,
-                                    specular: 0x333333,
-                                    shininess: 15
-                                });
-                            }
-                        );
-                    },
-                    undefined,
-                    function(err) {
-                        console.error('无法加载土星纹理', err);
-                        // 已经有备用材质，无需额外处理
-                    }
-                );
-
-                // 创建土星环 - 更细更详细
-                // 创建多层土星环以增加细节和层次感
-                const ringGroups = [
-                    { inner: 1.75, outer: 2.1, color: 0xe8ddbc, opacity: 0.9 },  // A环
-                    { inner: 2.1, outer: 2.3, color: 0xc8bca0, opacity: 0.7 },   // B环
-                    { inner: 2.3, outer: 2.4, color: 0xd8c8a8, opacity: 0.6 },   // C环
-                    { inner: 1.6, outer: 1.75, color: 0xb0a890, opacity: 0.5 }   // D环
-                ];
-                
-                // 创建土星环系统
-                const ringsSystem = new THREE.Object3D();
-                
-                // 创建每一层环
-                ringGroups.forEach((ringData, index) => {
-                    const ringGeometry = new THREE.RingGeometry(ringData.inner, ringData.outer, 128, 8);
-                    
-                    // 修改UV以正确映射纹理
-                    const pos = ringGeometry.attributes.position;
-                    const v3 = new THREE.Vector3();
-                    const uv = [];
-                    
-                    for (let i = 0; i < pos.count; i++) {
-                        v3.fromBufferAttribute(pos, i);
-                        const radius = Math.sqrt(v3.x * v3.x + v3.z * v3.z);
-                        const theta = Math.atan2(v3.z, v3.x);
-                        
-                        const u = (theta + Math.PI) / (Math.PI * 2);
-                        const v = (radius - ringData.inner) / (ringData.outer - ringData.inner);
-                        
-                        uv.push(u, v);
-                    }
-                    
-                    ringGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-                    
-                    // 使用基础材质
-                    const ringMaterial = new THREE.MeshPhongMaterial({
-                        color: ringData.color,
-                        side: THREE.DoubleSide,
-                        transparent: true,
-                        opacity: ringData.opacity,
-                        specular: 0x777777,
-                        shininess: 10
-                    });
-                    
-                    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-                    ring.renderOrder = 10 - index; // 确保正确的渲染顺序
-                    ringsSystem.add(ring);
-                    
-                    // 尝试加载环的纹理
-                    new THREE.TextureLoader().load(
-                        'https://i.ibb.co/kHC6F9B/saturn-ring-texture.png',
-                        function(texture) {
-                            texture.anisotropy = renderer.capabilities.getMaxAnisotropy(); // 提高纹理质量
-                            // 纹理加载成功，应用到环
-                            ring.material = new THREE.MeshPhongMaterial({
-                                map: texture,
-                                color: ringData.color,
-                                side: THREE.DoubleSide,
-                                transparent: true,
-                                opacity: ringData.opacity,
-                                specular: 0x777777,
-                                shininess: 10
-                            });
-                        }
-                    );
-                });
-                
-                // 调整环的角度
-                ringsSystem.rotation.x = Math.PI / 2 + Math.PI / 10;
-                scene.add(ringsSystem);
-
-                // 创建卫星1（泰坦）- 增加细节
-                const satellite1Geometry = new THREE.SphereGeometry(0.15, 32, 32);
-                const satellite1Material = new THREE.MeshPhongMaterial({
-                    color: 0xd2b48c,
-                    roughness: 0.8,
-                    metalness: 0.1,
-                    specular: 0x222222,
-                    shininess: 10
-                });
-                const satellite1 = new THREE.Mesh(satellite1Geometry, satellite1Material);
-                
-                // 增加泰坦的大气层效果
-                const titanAtmosphereGeometry = new THREE.SphereGeometry(0.155, 32, 32);
-                const titanAtmosphereMaterial = new THREE.MeshPhongMaterial({
-                    color: 0xffcc99,
-                    transparent: true,
-                    opacity: 0.3,
-                    side: THREE.FrontSide
-                });
-                const titanAtmosphere = new THREE.Mesh(titanAtmosphereGeometry, titanAtmosphereMaterial);
-                satellite1.add(titanAtmosphere);
-
-                // 创建卫星1的轨道
-                const satellite1Orbit = new THREE.Object3D();
-                satellite1Orbit.add(satellite1);
-                satellite1.position.set(2.5, 0, 0);
-                scene.add(satellite1Orbit);
-
-                // 创建卫星2（恩克拉多斯）- 增加细节
-                const satellite2Geometry = new THREE.SphereGeometry(0.1, 32, 32);
-                const satellite2Material = new THREE.MeshPhongMaterial({
-                    color: 0xf0f0f0,
-                    roughness: 0.6,
-                    metalness: 0.2,
-                    specular: 0x999999,
-                    shininess: 30 // 冰面高反光度
-                });
-                const satellite2 = new THREE.Mesh(satellite2Geometry, satellite2Material);
-
-                // 创建卫星2的轨道
-                const satellite2Orbit = new THREE.Object3D();
-                satellite2Orbit.rotation.x = Math.PI / 6;
-                satellite2Orbit.add(satellite2);
-                satellite2.position.set(2.0, 0, 0);
-                scene.add(satellite2Orbit);
-
-                // 创建卫星3（土卫八）- 增加细节
-                const satellite3Geometry = new THREE.SphereGeometry(0.08, 32, 32);
-                const satellite3Material = new THREE.MeshPhongMaterial({
-                    color: 0xc0c0c0,
-                    roughness: 0.7,
-                    metalness: 0.1,
-                    specular: 0x555555,
-                    shininess: 20
-                });
-                const satellite3 = new THREE.Mesh(satellite3Geometry, satellite3Material);
-
-                // 创建卫星3的轨道
-                const satellite3Orbit = new THREE.Object3D();
-                satellite3Orbit.rotation.x = -Math.PI / 8;
-                satellite3Orbit.rotation.z = Math.PI / 10;
-                satellite3Orbit.add(satellite3);
-                satellite3.position.set(3.0, 0, 0);
-                scene.add(satellite3Orbit);
-
-                // 增强光照系统
-                const ambientLight = new THREE.AmbientLight(0x606060, 0.6);
-                scene.add(ambientLight);
-
-                // 主光源 - 模拟太阳光
-                const directionalLight = new THREE.DirectionalLight(0xffffcc, 1.2);
-                directionalLight.position.set(5, 3, 5);
-                scene.add(directionalLight);
-                
-                // 背光效果 - 增强体积感
-                const backLight = new THREE.DirectionalLight(0x888899, 0.3);
-                backLight.position.set(-5, -2, -3);
-                scene.add(backLight);
-                
-                // 添加点光源 - 增强土星环的细节
-                const ringLight = new THREE.PointLight(0xffffcc, 0.2);
-                ringLight.position.set(3, 0, 5);
-                scene.add(ringLight);
-
-                // 在所有对象加载后隐藏加载指示器
-                loadingIndicator.style.display = 'none';
-
-                // 动画循环
-                const animate = function() {
-                    requestAnimationFrame(animate);
-
-                    // 缓慢旋转土星
-                    saturn.rotation.y += 0.005;
-
-                    // 旋转卫星轨道
-                    satellite1Orbit.rotation.y += 0.01;
-                    satellite2Orbit.rotation.y += 0.015;
-                    satellite3Orbit.rotation.y -= 0.008;
-
-                    // 轻微倾斜场景以展示3D效果
-                    scene.rotation.x = Math.sin(Date.now() * 0.0001) * 0.1;
-                    scene.rotation.y = Math.cos(Date.now() * 0.0002) * 0.1;
-
-                    renderer.render(scene, camera);
-                };
-
-                // 处理窗口大小变化
-                window.addEventListener('resize', function() {
-                    const newWidth = container.clientWidth;
-                    const newHeight = container.clientHeight;
-                    
-                    camera.aspect = newWidth / newHeight;
-                    camera.updateProjectionMatrix();
-                    
-                    renderer.setSize(newWidth, newHeight);
-                });
-
-                animate();
-            };
-            
-            // 添加错误处理
-            script.onerror = function() {
-                const loadingIndicator = document.getElementById('loading-indicator');
-                loadingIndicator.innerHTML = '加载3D库失败，请刷新页面重试';
-            };
-        }
-
-        // 页面加载时显示第一个冷知识、创建星星并初始化土星系统
-        window.addEventListener("load", () => {
-            showNextFact();
-            createStars();
-            initSaturnSystem();
-            // 每8秒切换一次冷知识
-            setInterval(showNextFact, 8000);
-        });
-    </script>
+/* 冷知识轮播：进度条 / 暂停 / 前后 / 键盘 / 悬停暂停 */
+(() => {
+  const el = document.getElementById("factDisplay"),
+        bar = document.getElementById("factBar"),
+        counter = document.getElementById("factCounter"),
+        toggle = document.getElementById("factToggle");
+  const DUR = 8000;
+  let idx = Math.floor(Math.random()*astronomyFacts.length),
+      playing = true, start = performance.now(), raf;
+  function show(i){
+    idx = (i+astronomyFacts.length)%astronomyFacts.length;
+    el.classList.add("out");
+    setTimeout(()=>{
+      el.textContent = astronomyFacts[idx];
+      el.classList.remove("out");
+      counter.textContent = String(idx+1).padStart(2,"0")+" / "+astronomyFacts.length;
+    },220);
+    start = performance.now();
+  }
+  function loop(now){
+    const p = playing ? Math.min((now-start)/DUR,1) : 0;
+    bar.style.width = (p*100)+"%";
+    if(playing && p>=1) show(idx+1);
+    raf = requestAnimationFrame(loop);
+  }
+  el.textContent = astronomyFacts[idx];
+  counter.textContent = String(idx+1).padStart(2,"0")+" / "+astronomyFacts.length;
+  raf = requestAnimationFrame(loop);
+  document.getElementById("factNext").onclick = ()=>show(idx+1);
+  document.getElementById("factPrev").onclick = ()=>show(idx-1);
+  function setPlaying(v){
+    playing = v; start = performance.now();
+    toggle.textContent = playing ? "⏸ 暂停" : "▶ 继续";
+    toggle.setAttribute("aria-label", playing ? "暂停自动切换" : "继续自动切换");
+  }
+  toggle.onclick = ()=>setPlaying(!playing);
+  document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowRight") show(idx+1);
+    if(e.key==="ArrowLeft") show(idx-1);
+  });
+  document.addEventListener("visibilitychange",()=>{ start = performance.now(); });
+})();
+</script>
 </body>
 </html>
