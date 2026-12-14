@@ -100,7 +100,7 @@ nav a:hover .arrow{transform:translate(3px,-3px)}
   color:#dbeafe;padding:22px 4px;transition:opacity .45s ease,transform .45s ease}
 #factDisplay.out{opacity:0;transform:translateY(10px)}
 .progress{height:3px;border-radius:99px;background:rgba(56,189,248,.15);overflow:hidden}
-.progress i{display:block;height:100%;width:0;border-radius:99px;
+.progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;border-radius:99px;
   background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 10px var(--cyan)}
 .controls{display:flex;align-items:center;gap:10px;margin-top:16px}
 .controls button{cursor:pointer;color:var(--text);background:rgba(14,30,58,.7);border:1px solid var(--line-soft);
@@ -234,6 +234,12 @@ footer{padding:34px 20px 40px}
 @media(prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none}
 }
+/* 窗口拖动期间：停动画/毛玻璃/大层合成，避免 GPU 饱和导致鼠标延迟 */
+html.resizing *,html.resizing *::before,html.resizing *::after{
+  animation-play-state:paused!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.resizing .nebula,html.resizing .hero-copy,html.resizing .hero-visual{will-change:auto}
+html.resizing #stars{visibility:hidden}
 </style>
 
 </head>
@@ -375,6 +381,20 @@ footer{padding:34px 20px 40px}
     els.forEach(e => io.observe(e));
   }
 
+  /* 窗口拖动管理：开始即广播暂停，停稳 220ms 后广播恢复（只恢复一次） */
+  let resizeTimer = null;
+  addEventListener("resize", () => {
+    if (!document.documentElement.classList.contains("resizing")) {
+      document.documentElement.classList.add("resizing");
+      dispatchEvent(new Event("page-resize-start"));
+    }
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      document.documentElement.classList.remove("resizing");
+      dispatchEvent(new Event("page-resize-end"));
+    }, 220);
+  }, {passive: true});
+
   if (reduced) return;
   const layers = [...document.querySelectorAll("[data-parallax]")].map(el => ({
     el, depth: parseFloat(el.dataset.parallax) || 0
@@ -392,7 +412,13 @@ footer{padding:34px 20px 40px}
     if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001)
       raf = requestAnimationFrame(apply);
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(apply); };
+  const kick = () => {
+    if (document.documentElement.classList.contains("resizing")) return;
+    if (!raf) raf = requestAnimationFrame(apply);
+  };
+  addEventListener("page-resize-start", () => {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+  });
   if (matchMedia("(pointer: fine)").matches) {
     hero.addEventListener("pointermove", e => {
       tx = e.clientX / innerWidth - 0.5;
@@ -427,6 +453,7 @@ footer{padding:34px 20px 40px}
   } catch(e) { fallback("当前浏览器不支持 WebGL，无法显示立体天体。"); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;  // 阴影隔帧更新，见 frame()
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -578,7 +605,14 @@ footer{padding:34px 20px 40px}
     camera.aspect = w / h;
     fitCamera();
   }
-  function queueResize(){ if (!resizeRaf) resizeRaf = requestAnimationFrame(resize); }
+  /* 拖动期间绝不 setSize（每帧重分配 WebGL 显存是越拖越卡的主因）：
+     只在停稳 200ms 后执行一次；渲染暂停见下方 page-resize-start */
+  let resizeTimer = null, resizePaused = false;
+  function queueResize(){
+    if (resizePaused) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { resizeTimer = null; resize(); }, 200);
+  }
   resize();
   if (window.ResizeObserver) new ResizeObserver(queueResize).observe(zone);
   addEventListener("resize", queueResize, {passive:true});
@@ -623,10 +657,25 @@ footer{padding:34px 20px 40px}
     if (!on && rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
   }
   if (window.IntersectionObserver)
-    new IntersectionObserver(en => { visible = en[0].isIntersecting; setRunning(visible && !document.hidden); }).observe(canvas);
-  document.addEventListener("visibilitychange", () => setRunning(visible && !document.hidden));
+    new IntersectionObserver(en => { visible = en[0].isIntersecting; setRunning(visible && !document.hidden && !resizePaused); }).observe(canvas);
+  document.addEventListener("visibilitychange", () => setRunning(visible && !document.hidden && !resizePaused));
+  addEventListener("page-resize-start", () => {
+    resizePaused = true;
+    clearTimeout(resizeTimer); resizeTimer = null;
+    if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = null; }
+    setRunning(false);
+  });
+  addEventListener("page-resize-end", () => {
+    resizePaused = false;
+    lastW = 0; lastH = 0;   // 强制按最终尺寸只 setSize 一次
+    resize();
+    setRunning(visible && !document.hidden);
+  });
 
+  let frameCount = 0;
   function frame(now){
+    if (resizePaused) { rafId = null; return; }
+    if ((frameCount++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
     rafId = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
@@ -734,9 +783,10 @@ tickClock(); setInterval(tickClock,1000);
     }));
   }
   resize();
-  let starResizeRaf=null;
-  addEventListener("resize",()=>{ if(!starResizeRaf) starResizeRaf=requestAnimationFrame(()=>{starResizeRaf=null;resize();}); },{passive:true});
+  let starRaf=null, starPaused=false;
   function frame(t){
+    starRaf=null;
+    if(starPaused) return;
     ctx.clearRect(0,0,W,H);
     for(const s of stars){
       const a = .35 + .65*Math.abs(Math.sin(t*.0006*s.s + s.p));
@@ -757,9 +807,19 @@ tickClock(); setInterval(tickClock,1000);
       m.x+=m.vx; m.y+=m.vy; m.life-=.012;
       if(m.life<=0||m.x<0||m.y>H) meteor=null;
     }
-    if(!reduced && !document.hidden) requestAnimationFrame(frame); else if(!reduced) setTimeout(()=>requestAnimationFrame(frame),500);
+    if(!reduced && !document.hidden && !starRaf) starRaf=requestAnimationFrame(frame);
+    else if(!reduced && document.hidden) setTimeout(()=>{ if(!starRaf && !starPaused) starRaf=requestAnimationFrame(frame); },500);
   }
-  requestAnimationFrame(frame);
+  if(reduced) frame(performance.now()); else starRaf=requestAnimationFrame(frame);
+  addEventListener("page-resize-start",()=>{
+    starPaused=true;
+    if(starRaf){ cancelAnimationFrame(starRaf); starRaf=null; }
+  });
+  addEventListener("page-resize-end",()=>{
+    starPaused=false;
+    resize();  // 停稳后只重建一次画布，拖动中不反复分配
+    if(!reduced && !starRaf) starRaf=requestAnimationFrame(frame);
+  });
 })();
 
 /* 冷知识轮播：进度条 / 暂停 / 前后 / 键盘 / 悬停暂停 */
@@ -781,28 +841,38 @@ tickClock(); setInterval(tickClock,1000);
     },220);
     start = performance.now();
   }
+  let factVisible = true, factResizing = false;
   function loop(now){
-    const p = playing ? Math.min((now-start)/DUR,1) : 0;
-    bar.style.width = (p*100)+"%";
+    raf = null;
+    if (!factVisible || document.hidden || factResizing) return;
+    if (!playing) { bar.style.transform = "scaleX(0)"; return; }
+    const p = Math.min((now-start)/DUR,1);
+    bar.style.transform = "scaleX("+p+")";
     if(playing && p>=1) show(idx+1);
     raf = requestAnimationFrame(loop);
   }
+  function kickFact(){ if(!raf) raf = requestAnimationFrame(loop); }
+  if (window.IntersectionObserver)
+    new IntersectionObserver(en=>{ factVisible=en[0].isIntersecting; if(factVisible){ start=performance.now(); kickFact(); } }).observe(el);
+  addEventListener("page-resize-start",()=>{ factResizing=true; if(raf){ cancelAnimationFrame(raf); raf=null; } });
+  addEventListener("page-resize-end",()=>{ factResizing=false; start=performance.now(); kickFact(); });
   el.textContent = astronomyFacts[idx];
   counter.textContent = String(idx+1).padStart(2,"0")+" / "+astronomyFacts.length;
-  raf = requestAnimationFrame(loop);
+  kickFact();
   document.getElementById("factNext").onclick = ()=>show(idx+1);
   document.getElementById("factPrev").onclick = ()=>show(idx-1);
   function setPlaying(v){
     playing = v; start = performance.now();
     toggle.textContent = playing ? "⏸ 暂停" : "▶ 继续";
     toggle.setAttribute("aria-label", playing ? "暂停自动切换" : "继续自动切换");
+    kickFact();
   }
   toggle.onclick = ()=>setPlaying(!playing);
   document.addEventListener("keydown",e=>{
     if(e.key==="ArrowRight") show(idx+1);
     if(e.key==="ArrowLeft") show(idx-1);
   });
-  document.addEventListener("visibilitychange",()=>{ start = performance.now(); });
+  document.addEventListener("visibilitychange",()=>{ start = performance.now(); if(!document.hidden) kickFact(); });
 })();
 </script>
 </body>
