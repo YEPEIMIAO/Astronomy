@@ -81,7 +81,7 @@ Object.assign(DICT,{
 "验证通过后显示上传表单。":"The upload form appears after verification.","验证并打开上传表单":"Verify & Open Upload Form","带 * 的内容请完整填写，介绍里可以记录设备与曝光参数。":"Please complete fields marked *; the description can record gear and exposure parameters.","选择类别":"Category","作品标题 *":"Title *","拍摄地点":"Location","作品介绍 *":"Description *","选择图片 *":"Image *","上传作品 ↗":"Upload Work ↗","上传成功！正在返回对应页面…":"Upload successful! Returning to the category page…","上传失败，请重试":"Upload failed, please retry",
 "一张好介绍写什么":"What a Good Description Includes","观众看得见星云的形状，却看不见你等待的几个小时。把过程写下来，作品才完整。":"Viewers see the nebula's shape, not the hours you waited. Write the process down and the work is complete.",
 "目标与距离":"Target & Distance","它是什么、离地球多远、光走了多久。":"What it is, how far from Earth, how long its light traveled.","设备与参数":"Gear & Parameters","望远镜、相机、滤镜、单张曝光与总时长。":"Telescope, camera, filters, single exposure and total time.","那一夜":"That Night","地点、天气、月相，以及等待时发生的小事。":"Place, weather, moon phase, and small things that happened while waiting.",
-"例如：猎户座大星云 M42":"e.g. Orion Nebula M42","例如：深圳 · 五联":"e.g. Shenzhen · Wulian","记录望远镜、相机、曝光时间、叠加张数与拍摄故事":"Record telescope, camera, exposure, frame count and the story of the shoot","上传图片预览":"Upload preview","未知地点":"Unknown location",
+"例如：猎户座大星云 M42":"e.g. Orion Nebula M42","例如：郊外观测点":"e.g. a dark-sky observing site","记录望远镜、相机、曝光时间、叠加张数与拍摄故事":"Record telescope, camera, exposure, frame count and the story of the shoot","上传图片预览":"Upload preview","未知地点":"Unknown location",
 "深空天体摄影作品上传":"Deep-sky Astrophotography Upload","上传深空天体作品":"Upload Deep-sky Work","行星摄影作品上传":"Planetary Photography Upload","上传行星作品":"Upload Planetary Work","星野摄影作品上传":"Starfield Photography Upload","上传星野摄影作品":"Upload Starfield Work"
 });
 var FACTS={
