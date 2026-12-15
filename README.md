@@ -49,8 +49,11 @@ python3 -m http.server 8000
 - Mobile-first redesign and accessibility pass
 - ~~English interface~~ ✅ shipped (中文 / EN toggle)
 
-## License
-MIT
+## License / 许可
+- **Code / 代码:** MIT (see [LICENSE](LICENSE)).
+- **Author's astrophotos / 作者天文照片** (`photos/`): © YPM电子天文馆，保留所有权利。未经许可不得复制、转载或商用；网页水印仅为署名提示，不构成授权。
+  All rights reserved. No copying, reposting or commercial use without permission.
+- **Third-party imagery / 第三方图片** (`assets/`): NASA/ESA/ESO and Solar System Scope material remains under its original licence, credited per image.
 
 ## v2 (2026-12)
 - Rebuilt home page: deep-space tech theme, glassmorphism panels, star-chart grid, glowing outlines
