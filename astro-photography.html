@@ -9,7 +9,7 @@
 <meta name="description" content="银河、流星与星野摄影 — YPM电子天文馆星野专区">
 <meta name="theme-color" content="#030712">
 <title>星野 - YPM电子天文馆</title>
-<link rel="stylesheet" href="assets/subpage.css?v=20261215">
+<link rel="stylesheet" href="assets/subpage.css?v=20261218">
 </head>
 <body>
 <div class="grid-bg" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas>
@@ -34,7 +34,7 @@
     // Viewer: wheel / pinch / buttons zoom + drag pan
     const viewer=document.getElementById('viewer'),vStage=document.getElementById('vStage'),vImg=document.getElementById('vImg');
     let scale=1,tx=0,ty=0,baseW=0;
-    function apply(){vStage.style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(${scale})`;}
+    function apply(){vStage.style.width=(baseW*scale)+'px';vStage.style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px))`;vImg.style.imageRendering=(baseW*scale>vImg.naturalWidth)?'pixelated':'auto';}
     function fit(){const r=Math.min(innerWidth/vImg.naturalWidth,innerHeight/vImg.naturalHeight,1);baseW=vImg.naturalWidth*r;vStage.style.width=baseW+'px';scale=1;tx=ty=0;apply();}
     function openViewer(src,title){document.getElementById('vTitle').textContent=title;viewer.classList.add('open');document.body.style.overflow='hidden';vImg.onload=fit;vImg.src=src;if(vImg.complete&&vImg.naturalWidth)fit();}
     function closeViewer(){viewer.classList.remove('open');document.body.style.overflow='';}
