@@ -547,7 +547,7 @@ html.resizing h1{filter:none!important}
       uv.setXY(i, (v.length() - R_IN) / (R_OUT - R_IN), 0.5);
     }
   }
-  const ringTex = loader.load("assets/2k_saturn_ring_alpha.png", () => { ring.material.color.set(0xffffff); ring.material.needsUpdate = true; });
+  const ringTex = loader.load("assets/2k_saturn_ring_alpha.png", () => { try { ring.material.color.set(0xffffff); ring.material.needsUpdate = true; } catch(e) {} });
   ringTex.encoding = THREE.sRGBEncoding;
   ringTex.anisotropy = maxAniso;
   const ring = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({
