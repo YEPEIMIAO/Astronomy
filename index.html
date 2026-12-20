@@ -523,14 +523,14 @@ html.resizing h1{filter:none!important}
     {id:"moon", en:"MOON", name:"月球", tex:"assets/2k_moon.jpg", scale:.84, tilt:.12, distanceLabel:"MOON / 距地", distance:"38.4 万 km", rotation:"27.3 天", thirdLabel:"DIAMETER / 直径", third:"3,474 km"}
   ];
   const textures = bodies.map(body => {
-    const tex = loader.load(body.tex);
+    const tex = loader.load(body.tex, () => { try { planet.material.color.set(0xffffff); planet.material.needsUpdate = true; } catch(e) {} });
     tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = maxAniso;
     return tex;
   });
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(1.35, 64, 48),
-    new THREE.MeshStandardMaterial({map: textures[0], roughness: 0.92, metalness: 0.0})
+    new THREE.MeshStandardMaterial({map: textures[0], color: 0xd9c69c, roughness: 0.92, metalness: 0.0})
   );
   planet.castShadow = true;
   planet.receiveShadow = true;               // 接收光环投下的阴影
@@ -547,11 +547,11 @@ html.resizing h1{filter:none!important}
       uv.setXY(i, (v.length() - R_IN) / (R_OUT - R_IN), 0.5);
     }
   }
-  const ringTex = loader.load("assets/2k_saturn_ring_alpha.png");
+  const ringTex = loader.load("assets/2k_saturn_ring_alpha.png", () => { ring.material.color.set(0xffffff); ring.material.needsUpdate = true; });
   ringTex.encoding = THREE.sRGBEncoding;
   ringTex.anisotropy = maxAniso;
   const ring = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({
-    map: ringTex, transparent: true, alphaTest: 0.02,
+    map: ringTex, color: 0xcbb98f, transparent: true, opacity: 0.92, alphaTest: 0.02, emissive: 0x332a18,
     side: THREE.DoubleSide, roughness: 0.85, metalness: 0.0,
     depthWrite: false
   }));
