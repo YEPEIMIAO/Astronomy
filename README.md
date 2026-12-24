@@ -1,6 +1,6 @@
 # Astronomy · YPM 电子天文馆
 
-[![Live Site](https://img.shields.io/badge/live-yepeimiao.github.io%2FAstronomy-38bdf8?style=flat-square)](https://yepeimiao.github.io/Astronomy/)
+[![Live Site](https://img.shields.io/badge/live-astro.yepeimiao.com-38bdf8?style=flat-square)](https://astro.yepeimiao.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/YEPEIMIAO/Astronomy?style=flat-square)](https://github.com/YEPEIMIAO/Astronomy/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/YEPEIMIAO/Astronomy?style=flat-square)](https://github.com/YEPEIMIAO/Astronomy/forks)
@@ -12,7 +12,7 @@
 
 An open-source electronic planetarium for Chinese-speaking astronomy learners, published with GitHub Pages.
 
-**Live site:** https://yepeimiao.github.io/Astronomy/
+**Live site:** https://astro.yepeimiao.com/
 
 
 ## Screenshot / 作品展示
