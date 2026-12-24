@@ -1,493 +1,260 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="YPM电子天文馆 — 星野、行星、深空与天文冷知识的交互式天文站">
-<meta name="theme-color" content="#030712">
-<title>YPM电子天文馆</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>叶培淼 · YPM 电子天文馆</title>
+<meta name="description" content="YPM电子天文馆 — 叶培淼的天文摄影作品展：星野、太阳系、深空与 3D 天体漫游">
+<meta name="theme-color" content="#050a14">
 <style>
-:root{
-  --bg:#030712; --panel:rgba(13,25,48,.55); --panel2:rgba(10,20,40,.72);
-  --line:rgba(56,189,248,.35); --line-soft:rgba(56,189,248,.16);
-  --cyan:#38bdf8; --blue:#60a5fa; --violet:#a78bfa; --amber:#fbbf24;
-  --text:#e8f2ff; --muted:#93a9c9;
-  --glow:0 0 18px rgba(56,189,248,.35), inset 0 0 18px rgba(56,189,248,.06);
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth;--ink:#050a14;--ivory:#f5efdf;--gold:#e7c998;--dim:#a9b5c5;--rule:#abbfde30;--serif:"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif;--mono:"SFMono-Regular",Consolas,monospace}
+body{background:var(--ink);margin:0;color:#f2f4fa;font:16px/1.6 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+button,a{background:none;border:0;padding:0;margin:0;cursor:pointer;font:inherit;color:inherit;text-decoration:none;transition:color .25s,background-color .25s,border-color .25s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+a:hover,button:hover{color:var(--gold)}
+svg{width:1.3em;height:1.3em;vertical-align:middle;flex:none;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(86.8%,1510px);margin:auto}
+.flex{display:flex;align-items:center;justify-content:space-between}
+header{position:relative;z-index:2;height:86px;border-bottom:1px solid var(--rule)}
+.logo{display:flex;align-items:center;gap:12px;letter-spacing:.12em;font-size:16px;white-space:nowrap}
+.logo b{font:normal 25px/1 Georgia,serif;letter-spacing:.14em}
+.logo svg{color:var(--gold);width:44px;height:44px;stroke-width:1}
+nav{display:flex;gap:clamp(24px,3.2vw,62px);font-size:14px;letter-spacing:.12em;align-items:center}
+nav>*{min-height:44px;display:flex;align-items:center}
+#lang{font:14px var(--mono);color:var(--ivory);padding-left:24px;position:relative}
+#lang:before{content:"";position:absolute;left:0;height:15px;border-left:1px solid var(--rule)}
+.sky{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 8% 52%,#10213c77,transparent 54%),linear-gradient(110deg,#060e20,#02050a 68%,#070d17)}
+.sky:before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(#a2cbff09 1px,transparent 1px),linear-gradient(90deg,#a2cbff09 1px,transparent 1px);background-size:86px 86px;mask-image:linear-gradient(90deg,#000,transparent 92%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero{position:relative;min-height:clamp(495px,39.5vw,680px);display:flex;align-items:center}
+.copy{position:relative;z-index:1;padding:46px 0 58px;pointer-events:none}
+.eyebrow{display:flex;align-items:center;gap:16px;color:var(--gold);font-size:14px;letter-spacing:.21em}
+.eyebrow:before{content:"";display:inline-block;width:42px;border-top:1px solid}
+.eyebrow i{font-style:normal;opacity:.65}
+h1,h2{font-family:var(--serif);font-weight:500;margin:0}
+h1{font-size:clamp(40px,4.25vw,76px);line-height:1.48;letter-spacing:.058em;margin:26px 0 42px;text-shadow:0 0 32px #8db5ff40;color:#fcf9f2}
+:lang(en) h1{font:normal clamp(36px,4.1vw,74px)/1.26 Georgia,serif;letter-spacing:0}
+.actions{display:flex;gap:clamp(20px,2.6vw,52px);font-size:15px;letter-spacing:.07em}
+.actions>*{pointer-events:auto;min-height:48px}
+.main{display:inline-flex;align-items:center;padding:0 22px;gap:26px;border-radius:4px;background:var(--ivory);color:#071425;font-weight:600}
+.main:hover{background:var(--gold);color:#081427}
+.tour svg{color:var(--gold);width:26px;height:26px}
+#feature{position:absolute;right:0;top:0;height:100%;width:51%;cursor:zoom-in}
+.orbit{position:absolute;top:50%;left:49%;transform:translate(-50%,-50%);width:97%;height:auto;stroke:var(--gold);opacity:.47;stroke-width:.65}
+#luna{position:absolute;left:49%;top:50%;height:95%;width:auto;transform:translate(-50%,-50%);mask-image:radial-gradient(ellipse 51% 53% at 50% 50%,black 88%,transparent 100%);display:block}
+.tag{position:absolute;right:0;bottom:32px;padding:0 0 0 12px;display:flex;align-items:center;gap:15px;font-size:14px;letter-spacing:.1em;line-height:1.5;text-align:right;color:#f8f8f8;text-shadow:0 1px 4px #000}
+.tag small{font:10px var(--mono);color:var(--gold);display:block;letter-spacing:.13em;margin-bottom:5px}
+.circle{width:44px;height:44px;border:1px solid #c0cfe855;border-radius:50%;display:grid;place-items:center;background:#09132085;backdrop-filter:blur(12px)}
+#feature:hover .circle,.circle:hover{color:var(--gold);border-color:var(--gold)}
+#works{position:relative;border-top:1px solid var(--rule);padding:42px 0 68px;background:linear-gradient(180deg,#09101e,#050a14 440px)}
+h2{font-size:clamp(26px,2.05vw,36px);letter-spacing:.09em;display:flex;align-items:center;gap:19px}
+.num{color:var(--gold);font:13px var(--mono);letter-spacing:.07em}
+#filters{display:flex;gap:clamp(20px,2.6vw,44px);align-items:center}
+#filters button{min-height:44px;position:relative;color:var(--dim);font-size:15px;letter-spacing:.06em}
+#filters button[aria-pressed=true],#filters button:hover{color:var(--gold)}
+#filters button[aria-pressed=true]:after{content:"";display:block;height:2px;background:var(--gold);position:absolute;left:0;right:0;bottom:1px}
+#gallery{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 1.65vw}
+.work{display:block;text-align:left}
+.frame{position:relative;display:block;aspect-ratio:1.55;background:#000;overflow:hidden;border-radius:4px}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.work[data-i="5"] img,.work[data-i="4"] img{object-fit:contain}
+.work[data-i="5"] img{max-width:320px;margin:auto}
+.frame:after{position:absolute;right:10px;bottom:7px;content:"© YPM";font:11px var(--mono);color:#fffa;text-shadow:0 1px 4px #000}
+.caption{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:17px;letter-spacing:.05em}
+.caption small{font:12px var(--mono);color:var(--dim);letter-spacing:.04em}
+footer{border-top:1px solid var(--rule);padding:32px 0 48px;color:var(--dim);font-size:13px}
+footer a{text-decoration:underline;text-underline-offset:4px}
+dialog{color:inherit;border:none;padding:0;background:#03060d;width:100%;height:100%;max-height:100dvh;max-width:none;overscroll-behavior:contain}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog::backdrop{background:#000}
+body:has(dialog[open]){overflow:hidden}
+.bar,.tools{padding:12px max(20px,env(safe-area-inset-left));gap:12px;background:#080e19}
+.bar{border-bottom:1px solid var(--rule);padding-top:max(12px,env(safe-area-inset-top))}
+.bar small{font:12px var(--mono);color:var(--dim);margin-left:14px}
+.tools{padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:center}
+.tools button{min-width:44px;height:44px}
+.tools .label{font-size:14px;padding:0 10px}
+#stage,.zone{position:relative;overflow:hidden;min-width:0;min-height:0;touch-action:none;user-select:none}
+#stage{cursor:grab;background:#000}
+#stage:active{cursor:grabbing}
+#full{display:block;position:absolute;left:50%;top:50%;max-width:none;image-rendering:auto;transform-origin:center}
+#stage small{position:absolute;bottom:10px;right:16px;color:#fffb;pointer-events:none;text-shadow:0 1px 3px #000}
+#percentage{min-width:55px;text-align:center;font:14px var(--mono);color:var(--gold)}
+.zone{background:radial-gradient(ellipse at 50% 50%,#14203a,transparent 70%);display:grid;place-items:center}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#bodyName{min-width:144px;text-align:center}
+#hint{position:absolute;bottom:10px;font-size:13px;color:var(--dim);pointer-events:none}
+#info{max-width:min(490px,92vw);height:fit-content;max-height:85dvh;border:1px solid var(--rule);border-radius:12px;background:#091425;display:none}
+#info[open]{display:block}
+#info::backdrop{background:#010510c9;backdrop-filter:blur(8px)}
+.about{padding:24px;line-height:1.9}
+.about small{color:var(--dim)}
+@media(max-width:1050px){
+.wrap{width:90%}.hero{min-height:425px}.copy{padding:40px 0}.logo{gap:8px;font-size:14px}.logo b{font-size:21px}
+#luna{height:94%;width:auto;max-width:99%;object-fit:contain}.tag{bottom:15px}
+#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}h1{font-size:4.55vw}
+:lang(en) h1{font-size:4.15vw}
+nav{gap:23px}.tag{font-size:13px}.main{gap:12px;padding:0 15px}
 }
-*{box-sizing:border-box;margin:0;padding:0}
-/* 根背景必须为实色深色：拖窗时新露出的视口区域由根背景填充，
-   未设置时浏览器默认白色，会出现白块/残影 */
-html{scroll-behavior:smooth;background:#030712;color-scheme:dark}
-body{
-  min-height:100svh;color:var(--text);overflow-x:hidden;
-  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  background:
-    radial-gradient(1100px 600px at 80% -10%, rgba(37,99,235,.28), transparent 60%),
-    radial-gradient(900px 550px at 8% 110%, rgba(124,58,237,.22), transparent 60%),
-    linear-gradient(180deg,#02040c 0%,#04102a 55%,#030712 100%);
-  /* 必须写在 background 简写之后，否则简写会把底色重置为透明、拖窗露白 */
-  background-color:#030712;
+@media(max-width:740px){
+header{height:65px}.logo{font-size:13px;gap:7px;letter-spacing:.07em}.logo b{font-size:19px;letter-spacing:.08em}.logo svg{width:33px;height:33px}
+nav{font-size:13px;gap:14px}nav a,nav .tour{display:none}#lang{padding-left:12px;font-size:13px}
+.hero{display:flex;flex-direction:column;align-items:stretch}
+.copy{padding:32px 0 0;align-self:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;gap:10px;justify-content:center}
+.eyebrow:before,.eyebrow:after{content:"";display:block;width:23px;border-top:1px solid}
+h1{font-size:clamp(28px,8.4vw,43px);text-align:center;line-height:1.42;letter-spacing:.04em;margin:14px 0 22px;text-indent:.95em}
+:lang(en) h1{font-size:clamp(25px,7.3vw,37px);text-indent:0}
+.actions{font-size:14px;gap:22px;justify-content:center}.main{padding:0 14px}.actions>*{min-height:44px}
+#feature{position:relative;width:100%;height:clamp(285px,83vw,390px);margin-top:20px}
+#luna{height:98%;max-width:100%;width:auto;top:49%;left:48%}
+.orbit{width:min(108%,435px);left:48%;top:49%}.tag{font-size:12px;gap:8px;bottom:12px;letter-spacing:.04em}
+.tag small{font-size:9px}.tag .circle{width:36px;height:36px}
+#works{padding:28px 0 40px}#works .flex{flex-direction:column;align-items:flex-start;gap:10px}h2{font-size:23px;gap:14px}
+#filters{width:100%;justify-content:space-between;gap:0}#filters button{font-size:14px;min-width:44px}
+#gallery{grid-template-columns:1fr;margin-top:17px;gap:24px}.caption{margin-top:10px;font-size:16px}
+footer.flex{flex-direction:column;gap:10px}
+.bar,.tools{padding-inline:10px;gap:3px}.bar small{display:block;margin:2px 0 0;font-size:11px}.tools .label{padding:0 3px;font-size:13px}
+#percentage{min-width:44px;font-size:12px}#hint{font-size:12px}
 }
-/* 星图网格 */
-.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
-  background:
-    linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(56,189,248,.055) 1px,transparent 1px);
-  background-size:56px 56px;
-  mask-image:radial-gradient(ellipse 90% 80% at 50% 40%,#000 30%,transparent 100%);
-  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 40%,#000 30%,transparent 100%);}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:28px 20px 36px;
-  display:flex;flex-direction:column;min-height:100svh}
-/* 顶栏 */
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;
-  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:12px;letter-spacing:.14em;color:var(--muted)}
-.topbar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;
-  box-shadow:0 0 10px #34d399;margin-right:8px;animation:pulse 2.4s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-/* 标题 */
-header{text-align:center;padding:34px 0 6px}
-.eyebrow{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.5em;color:var(--cyan);text-transform:uppercase}
-h1{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.06em;margin:10px 0 8px;
-  background:linear-gradient(92deg,#fff 10%,#7dd3fc 45%,#a78bfa 80%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 22px rgba(56,189,248,.35))}
-.subtitle{color:var(--muted);font-size:clamp(13px,2.4vw,16px);letter-spacing:.22em}
-/* 导航卡片 */
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 8px}
-nav a{position:relative;text-decoration:none;color:var(--text);padding:20px 16px;border-radius:16px;
-  background:var(--panel);border:1px solid var(--line-soft);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;overflow:hidden}
-nav a::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(125,211,252,.14) 50%,transparent 70%);
-  transform:translateX(-120%);transition:transform .6s ease}
-nav a:hover,nav a:focus-visible{transform:translateY(-4px);border-color:var(--line);box-shadow:var(--glow);outline:none}
-nav a:hover::before{transform:translateX(120%)}
-nav .code{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:var(--cyan)}
-nav .name{display:block;font-size:24px;font-weight:700;margin:8px 0 6px;letter-spacing:.3em}
-nav .desc{font-size:12.5px;color:var(--muted);line-height:1.6}
-nav .arrow{position:absolute;right:16px;top:16px;color:var(--cyan);transition:transform .25s}
-nav a:hover .arrow{transform:translate(3px,-3px)}
-/* 主面板 */
-.stage{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px;flex:1}
-.panel{position:relative;border-radius:20px;background:var(--panel);border:1px solid var(--line-soft);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:22px;overflow:hidden}
-.panel::after{content:"";position:absolute;top:0;left:24px;right:24px;height:1px;
-  background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.7}
-.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;
-  font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.28em;color:var(--muted)}
-.panel-head b{color:var(--cyan);font-weight:600}
-/* 土星 3D（Three.js + 本地纹理） */
-.saturn-zone{position:relative;height:360px;display:grid;place-items:center;overflow:visible}
-.orbit{position:absolute;border:1px dashed rgba(125,211,252,.18);border-radius:50%;animation:spin 46s linear infinite;pointer-events:none}
-.orbit.o1{width:310px;height:310px}.orbit.o2{width:400px;height:400px;animation-duration:80s;animation-direction:reverse}
-.orbit i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-.orbit.o2 i{background:var(--violet);box-shadow:0 0 12px var(--violet);width:6px;height:6px}
-@keyframes spin{to{transform:rotate(360deg)}}
-#saturn3d{position:relative;z-index:1;width:100%;height:100%;max-width:none;display:block;cursor:grab;touch-action:none;outline:none}
-#saturn3d:active{cursor:grabbing}
-#saturn3d:focus-visible{box-shadow:0 0 0 2px var(--cyan);border-radius:14px}
-.saturn-hint{position:absolute;z-index:2;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;
-  font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.3em;color:var(--muted);pointer-events:none}
-.saturn-fallback{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:14px;line-height:1.8;padding:0 20px}
-.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-.readout div{border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;background:rgba(3,10,26,.45)}
-.readout span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.24em;color:var(--muted)}
-.readout strong{display:block;margin-top:5px;font-size:16px;color:#bae6fd;font-variant-numeric:tabular-nums}
-/* 冷知识 */
-.fact-panel{display:flex;flex-direction:column}
-.fact-title{font-size:22px;letter-spacing:.34em;margin:14px 0 4px}
-.fact-title em{font-style:normal;color:var(--amber);text-shadow:0 0 16px rgba(251,191,36,.6)}
-#factDisplay{flex:1;display:flex;align-items:center;font-size:clamp(17px,2.6vw,21px);line-height:1.95;
-  color:#dbeafe;padding:22px 4px;transition:opacity .45s ease,transform .45s ease}
-#factDisplay.out{opacity:0;transform:translateY(10px)}
-.progress{height:3px;border-radius:99px;background:rgba(56,189,248,.15);overflow:hidden}
-.progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;border-radius:99px;
-  background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 10px var(--cyan)}
-.controls{display:flex;align-items:center;gap:10px;margin-top:16px}
-.controls button{cursor:pointer;color:var(--text);background:rgba(14,30,58,.7);border:1px solid var(--line-soft);
-  border-radius:11px;padding:9px 16px;font-size:14px;transition:.2s}
-.controls button:hover{border-color:var(--line);box-shadow:var(--glow)}
-.counter{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);letter-spacing:.2em}
-footer{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.18em;padding-top:26px}
-@media(max-width:820px){
-  nav{grid-template-columns:repeat(2,1fr)}
-  .stage{grid-template-columns:1fr}
-  .saturn-zone{height:320px}
-  .orbit.o2{width:320px;height:320px}
-  .topbar .coords{display:none}
-}
-@media(max-width:420px){
-  .readout{grid-template-columns:1fr 1fr}
-  .saturn-zone{height:290px}
-  .orbit.o1{width:250px;height:250px}.orbit.o2{width:300px;height:300px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-
-/* ===== 全屏开场 / 滚动叙事 ===== */
-.wrap{max-width:none;padding:0}
-.shell{max-width:1720px;margin:0 auto;padding:0 clamp(20px,4.5vw,84px)}
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;
-  background-color:#030712;padding:28px 0 36px}
-.nebula{position:absolute;inset:-12%;pointer-events:none;will-change:transform}
-.nebula.n1{background:
-  radial-gradient(46% 38% at 78% 30%,rgba(56,189,248,.30),transparent 70%),
-  radial-gradient(38% 34% at 12% 78%,rgba(124,58,237,.34),transparent 70%),
-  radial-gradient(30% 26% at 55% 88%,rgba(219,39,119,.16),transparent 70%)}
-.nebula.n2{background:
-  radial-gradient(26% 22% at 88% 72%,rgba(251,191,36,.14),transparent 70%),
-  radial-gradient(34% 28% at 30% 12%,rgba(37,99,235,.26),transparent 70%),
-  radial-gradient(18% 16% at 64% 46%,rgba(167,139,250,.20),transparent 70%)}
-.hero-vignette{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(90% 75% at 50% 42%,transparent 55%,rgba(1,3,10,.72) 100%),
-             linear-gradient(180deg,transparent 78%,rgba(3,7,18,.92) 100%)}
-.hero .shell{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;flex:1}
-.hero-grid{flex:1;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,84px);padding:clamp(18px,3vh,44px) 0 14px}
-.hero-copy{position:relative;z-index:3;will-change:transform}
-.hero .eyebrow{text-align:left;animation:rise .9s .15s cubic-bezier(.2,.7,.2,1) both}
-.hero h1{text-align:left;font-size:clamp(58px,7vw,138px);line-height:1.08;margin:22px 0 24px;letter-spacing:.02em;font-weight:800;animation:rise 1s .12s cubic-bezier(.16,.84,.24,1) both}
-.hero h1::selection,.hero h1 *::selection{background:rgba(56,189,248,.55);color:#fff;-webkit-text-fill-color:#fff}
-.hero h1 .line{display:block;font-weight:800}
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.hero-sub{max-width:640px;color:#b9cbe8;font-size:clamp(16px,1.25vw,20px);line-height:2;letter-spacing:.06em;
-  animation:rise .9s .5s cubic-bezier(.2,.7,.2,1) both}
-.hero-sub b{color:#fff;font-weight:600}
-.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;animation:rise .9s .68s cubic-bezier(.2,.7,.2,1) both}
-.btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border-radius:999px;
-  padding:13px 24px;font-size:15px;letter-spacing:.14em;transition:transform .25s,box-shadow .25s,border-color .25s}
-.btn.primary{color:#04101f;font-weight:700;background:linear-gradient(92deg,#7dd3fc,#a78bfa);
-  box-shadow:0 8px 34px rgba(56,189,248,.42)}
-.btn.primary:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(56,189,248,.55)}
-.btn.ghost{color:var(--text);border:1px solid var(--line);background:rgba(10,22,44,.45);backdrop-filter:blur(10px)}
-.btn.ghost:hover{transform:translateY(-3px);box-shadow:var(--glow)}
-.hero-stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px;animation:rise .9s .84s cubic-bezier(.2,.7,.2,1) both}
-.hero-stats div span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.3em;color:var(--muted)}
-.hero-stats div strong{display:block;margin-top:6px;font-size:22px;color:#e0f2fe;font-variant-numeric:tabular-nums}
-.hero-visual{position:relative;z-index:2;overflow:visible;animation:heroIn 1.5s .35s cubic-bezier(.16,.84,.24,1) both;will-change:transform}
-@keyframes heroIn{from{opacity:0;transform:scale(.86) translateY(34px)}to{opacity:1;transform:none}}
-.hero-visual .saturn-zone{height:min(72svh,760px);min-height:420px}
-.hero-visual .orbit.o1{width:min(560px,88vw);height:min(560px,88vw)}
-.hero-visual .orbit.o2{width:min(720px,104vw);height:min(720px,104vw)}
-.hero-visual .panel-head{max-width:none;margin:0}
-.hero nav{margin:10px 0 0;animation:rise .9s 1s cubic-bezier(.2,.7,.2,1) both}
-.scroll-cue{position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);
-  font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.42em;color:var(--muted);
-  text-align:center;pointer-events:none;animation:rise 1s 1.25s both}
-.scroll-cue::after{content:"";display:block;width:1px;height:34px;margin:8px auto 0;
-  background:linear-gradient(180deg,var(--cyan),transparent);animation:cue 2.1s ease-in-out infinite;transform-origin:top}
-@keyframes cue{0%,100%{transform:scaleY(.35);opacity:.4}50%{transform:scaleY(1);opacity:1}}
-
-/* 天体轮播控件 */
-.carousel-controls{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px}
-.carousel-arrow{width:42px;height:42px;border-radius:50%;cursor:pointer;color:#bae6fd;background:rgba(10,22,44,.62);border:1px solid var(--line-soft);backdrop-filter:blur(10px);font-size:22px;line-height:1;transition:.25s}
-.carousel-arrow:hover,.carousel-arrow:focus-visible{border-color:var(--line);box-shadow:var(--glow);transform:translateY(-2px);outline:none}
-.carousel-dots{display:flex;gap:9px;align-items:center}
-.carousel-dot{width:9px;height:9px;padding:0;border-radius:99px;cursor:pointer;border:1px solid rgba(125,211,252,.65);background:transparent;transition:.3s}
-.carousel-dot.active{width:28px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan)}
-.carousel-name{min-width:92px;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.28em;color:var(--muted)}
-.hero-stats div{min-width:104px}.hero-stats strong{transition:opacity .25s,transform .25s}.hero-stats.switching strong{opacity:0;transform:translateY(6px)}
-/* 叙事段落 */
-.story{position:relative;padding:110px 0 30px}
-.kicker{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.44em;color:var(--cyan)}
-.story h2.big{font-size:clamp(34px,5.6vw,62px);line-height:1.22;font-weight:800;margin:18px 0 16px;letter-spacing:.02em}
-.story h2.big em{font-style:normal;background:linear-gradient(92deg,#7dd3fc,#a78bfa);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.story p.lead{max-width:640px;color:#b9cbe8;font-size:16.5px;line-height:2;letter-spacing:.04em}
-.reveal{opacity:0;transform:translateY(42px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
-.reveal.in{opacity:1;transform:none}
-.reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}
-.showcase{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.shot{position:relative;display:block;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;
-  border:1px solid var(--line-soft);aspect-ratio:4/5;background:#050b1c;
-  transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s}
-.shot:hover{transform:translateY(-8px);border-color:var(--line);box-shadow:0 24px 60px rgba(2,8,24,.65),var(--glow)}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02);
-  transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.shot:hover img{transform:scale(1.1)}
-.shot .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(2,6,18,.92) 100%)}
-.shot .meta{position:absolute;left:20px;right:20px;bottom:18px}
-.shot .meta .code{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:.34em;color:#7dd3fc}
-.shot .meta .name{display:block;font-size:27px;font-weight:700;letter-spacing:.24em;margin:7px 0 5px}
-.shot .meta .desc{font-size:13px;color:#c3d4ef;line-height:1.65}
-.shot .go{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  border:1px solid rgba(125,211,252,.5);background:rgba(4,12,28,.5);backdrop-filter:blur(8px);color:#bae6fd;transition:.3s}
-.shot:hover .go{background:var(--cyan);color:#04101f;transform:rotate(45deg)}
-.fact-wrap{padding:70px 0 10px}
-.fact-wrap .panel{padding:34px}
-.quote{padding:100px 0 40px;text-align:center}
-.quote p{font-size:clamp(24px,4.4vw,44px);font-weight:300;line-height:1.65;letter-spacing:.1em;color:#dbeafe}
-.quote p b{font-weight:800;background:linear-gradient(92deg,#fde68a,#f59e0b);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.quote span{display:block;margin-top:20px;font-family:ui-monospace,Consolas,monospace;
-  font-size:10px;letter-spacing:.42em;color:var(--muted)}
-footer{padding:34px 20px 40px}
-@media(max-width:900px){
-  .hero-grid{grid-template-columns:1fr;padding-top:26px}
-  .hero h1{font-size:clamp(46px,13vw,72px)}
-  .hero-visual .saturn-zone{height:44svh;min-height:320px}
-  .hero-stats{gap:20px;margin-top:26px}
-  .showcase{grid-template-columns:1fr}
-  .shot{aspect-ratio:16/10}
-  .story{padding:76px 0 20px}
-  .scroll-cue{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  .reveal{opacity:1;transform:none}
-}
-/* 窗口拖动期间：停动画/毛玻璃/大层合成，避免 GPU 饱和导致鼠标延迟；
-   隐藏全部 canvas（暂停后旧位图被拉伸会重影残影），只保留深色背景；
-   禁止视差 transform（残留偏移会让布局错乱、边缘露白） */
-html.resizing,html.resizing body{background:#030712!important}
-html.resizing *,html.resizing *::before,html.resizing *::after{
-  animation-play-state:paused!important;
-  transition:none!important;
-  will-change:auto!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.resizing canvas{visibility:hidden!important}
-html.resizing .orbit,html.resizing .grid-bg{visibility:hidden!important}
-html.resizing .saturn-zone{
-  background:radial-gradient(closest-side,rgba(56,189,248,.10),transparent 72%)}
-html.resizing [data-parallax],html.resizing .nebula,
-html.resizing .hero-copy,html.resizing .hero-visual{
-  transform:none!important;opacity:1!important}
-html.resizing .hero .eyebrow,html.resizing .hero h1,html.resizing .hero-sub,
-html.resizing .hero-cta,html.resizing .hero-stats,html.resizing .hero nav{
-  transform:none!important;opacity:1!important}
-html.resizing h1{filter:none!important}
-
-/* 手机排版收紧（2026-12-24 真机截图：右侧文字被切、EN 压住时钟） */
-@media(max-width:640px){
-  html,body{overflow-x:clip}
-  .shell{padding:0 18px}
-  .hero{padding:20px 0 28px}
-  .topbar{font-size:10px;letter-spacing:.08em;padding-right:58px}
-  .hero-grid{gap:18px;padding-top:20px}
-  .hero .eyebrow{font-size:11px;letter-spacing:.32em;line-height:1.9}
-  .hero h1{font-size:clamp(40px,11.5vw,54px);margin:14px 0 16px}
-  .hero-sub{max-width:100%;font-size:15px;line-height:1.9;letter-spacing:.02em}
-  .hero-cta{margin-top:20px}
-  .btn{padding:12px 18px;font-size:14px;letter-spacing:.08em}
-  .hero-stats{gap:14px;margin-top:22px}
-  .hero-stats div{min-width:0;flex:1}
-  .hero-stats div span{letter-spacing:.16em}
-  .hero-stats div strong{font-size:19px}
-  .panel-head{font-size:10px;letter-spacing:.14em;gap:8px}
-  .hero-visual .saturn-zone{height:40svh;min-height:300px}
-  .hero-visual .orbit.o1{width:min(430px,86vw);height:min(430px,86vw)}
-  .hero-visual .orbit.o2{width:min(540px,100vw);height:min(540px,100vw)}
-  nav{gap:10px}
-  nav a{padding:16px 14px}
-  nav .name{font-size:20px}
-  .story h2.big{font-size:clamp(30px,8.5vw,40px)}
-  .fact-wrap .panel{padding:22px 18px}
-}
+@media(max-width:365px){.logo{font-size:12px}.logo b{font-size:16px}nav{gap:8px}.actions{font-size:13px;gap:15px}.tools{padding-inline:2px;gap:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
-
-</head>
 <body>
-<div class="grid-bg" aria-hidden="true"></div>
-<canvas id="stars" aria-hidden="true"></canvas>
-<div class="wrap">
-  <section class="hero" id="top">
-    <div class="nebula n1" data-parallax="14" aria-hidden="true"></div>
-    <div class="nebula n2" data-parallax="-22" aria-hidden="true"></div>
-    <div class="hero-vignette" aria-hidden="true"></div>
-    <div class="shell">
-      <div class="topbar">
-        <span><span class="dot"></span>OBSERVATORY ONLINE</span>
-        <span class="coords">RA 05h 35m · DEC −05° 23′ · SOL SYSTEM</span>
-        <span id="clock">--:--:--</span>
-      </div>
-
-      <div class="hero-grid">
-        <div class="hero-copy" data-parallax="6">
-          <div class="eyebrow">YPM · Electronic Planetarium</div>
-          <h1>
-            <span class="line">抬头，看见</span>
-            <span class="line">138亿年的星光</span>
-          </h1>
-          <p class="hero-sub">这里是 <b>YPM电子天文馆</b>。每一张照片，都是我把望远镜对准夜空、
-            在寒风里等来的光。行星、月面、太阳黑子——<b>宇宙不远，就在头顶。</b></p>
-          <div class="hero-cta">
-            <a class="btn primary" href="planets.html#user-planets">查看作品 ↗</a>
-            <a class="btn ghost" href="#story">向下探索 ↓</a>
-          </div>
-          <div class="hero-stats" id="bodyStats" aria-live="polite">
-            <div><span id="statDistanceLabel">SATURN / 距日</span><strong id="statDistance">9.58 AU</strong></div>
-            <div><span>ROTATION / 自转</span><strong id="statRotation">10.7 h</strong></div>
-            <div><span id="statThirdLabel">MOONS / 已知卫星</span><strong id="statThird">274</strong></div>
-          </div>
-        </div>
-
-        <div class="hero-visual" data-parallax="-10">
-          <div class="panel-head"><span><b>TARGET</b> · <span id="bodyTarget">SATURN / 土星</span></span><span>LIVE 3D RENDER</span></div>
-          <div class="saturn-zone">
-            <div class="orbit o2" aria-hidden="true"><i></i></div>
-            <div class="orbit o1" aria-hidden="true"><i></i></div>
-            <canvas id="saturn3d" tabindex="0" role="img"
-              aria-label="立体动态天体模型，可拖动旋转，左右快速滑动切换天体"></canvas>
-            <div class="saturn-hint" aria-hidden="true">DRAG TO ROTATE · 拖动旋转 / 左右滑动切换</div>
-          </div>
-          <div class="carousel-controls" aria-label="天体轮播控制">
-            <button class="carousel-arrow" id="bodyPrev" type="button" aria-label="上一个天体">‹</button>
-            <div class="carousel-dots" id="bodyDots"></div>
-            <span class="carousel-name" id="bodyName">土星 · 1 / 7</span>
-            <button class="carousel-arrow" id="bodyNext" type="button" aria-label="下一个天体">›</button>
-          </div>
-        </div>
-      </div>
-
-      <nav aria-label="主导航">
-        <a href="astro-photography.html" id="btn-xingye"><span class="code">SEC.01</span><span class="arrow">↗</span><span class="name">星野</span><span class="desc">银河、流星与星野风光</span></a>
-        <a href="planets.html" id="btn-xingxing"><span class="code">SEC.02</span><span class="arrow">↗</span><span class="name">行星</span><span class="desc">太阳系八大行星巡览</span></a>
-        <a href="deep-space.html" id="btn-shenkong"><span class="code">SEC.03</span><span class="arrow">↗</span><span class="name">深空</span><span class="desc">星云、星系与深空天体</span></a>
-        <a href="manage.html" id="btn-manage"><span class="code">SEC.04</span><span class="arrow">↗</span><span class="name">管理</span><span class="desc">作品上传与内容管理</span></a>
-      </nav>
-    </div>
-    <div class="scroll-cue" aria-hidden="true">SCROLL</div>
-  </section>
-
-  <section class="story" id="story">
-    <div class="shell">
-      <div class="kicker reveal">CHAPTER 01 · THE WORKS</div>
-      <h2 class="big reveal d1">光走了很久，<br>才落进<em>我的镜头</em>。</h2>
-      <p class="lead reveal d2">月面上的每一座环形山、太阳表面的黑子、木星的大红斑——
-        它们发出的光跨越几十万到上亿公里，只为在传感器上停留一瞬。
-        下面这些，都是那一瞬被留住的样子。点开任意一张，可以放大看细节。</p>
-
-      <div class="showcase">
-        <a class="shot reveal" href="planets.html#user-planets">
-          <img src="photos/moon/2.1__3556x5429___100___-Topaz_DeNoise_AI.jpg" alt="月球表面特写" loading="lazy">
-          <span class="shade"></span><span class="go">↗</span>
-          <span class="meta"><span class="code">MOON · 月球</span><span class="name">月面</span>
-          <span class="desc">38万公里外，环形山与月海的矿物色彩</span></span>
-        </a>
-        <a class="shot reveal d1" href="planets.html#user-planets">
-          <img src="photos/sun/2024-10-05-0801_0-CapObj_Surface_50_Sharp100_B1.0_C1.0_S1_N1_SUN-DeNoiseAI.png" alt="太阳黑子特写" loading="lazy">
-          <span class="shade"></span><span class="go">↗</span>
-          <span class="meta"><span class="code">SUN · 太阳</span><span class="name">黑子</span>
-          <span class="desc">比地球还大的磁场风暴，在光球层翻涌</span></span>
-        </a>
-        <a class="shot reveal d2" href="planets.html#user-planets">
-          <img src="photos/planets/2023-10-30_AS3___-0.10_____100_______-100.png" alt="木星" loading="lazy">
-          <span class="shade"></span><span class="go">↗</span>
-          <span class="meta"><span class="code">JUPITER · 木星</span><span class="name">巨行星</span>
-          <span class="desc">条纹云带与大红斑，太阳系最大的风暴</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="fact-wrap">
-    <div class="shell">
-      <section class="panel fact-panel reveal" aria-label="天文冷知识">
-        <div class="panel-head"><span><b>DATA FEED</b> · ASTRONOMY FACTS</span><span>AUTO 8s</span></div>
-        <h2 class="fact-title">天文<em>冷知识</em></h2>
-        <p id="factDisplay" aria-live="polite">载入中…</p>
-        <div class="progress" aria-hidden="true"><i id="factBar"></i></div>
-        <div class="controls">
-          <button type="button" id="factPrev" aria-label="上一条">‹ 上一条</button>
-          <button type="button" id="factToggle" aria-label="暂停自动切换">⏸ 暂停</button>
-          <button type="button" id="factNext" aria-label="下一条">下一条 ›</button>
-          <span class="counter" id="factCounter">-- / --</span>
-        </div>
-      </section>
-    </div>
-  </section>
-
-  <section class="quote">
-    <div class="shell">
-      <p class="reveal">我们都是星尘。<br>抬头看星星，<b>低头探宇宙</b>。</p>
-      <span class="reveal d1">WE ARE MADE OF STAR-STUFF</span>
-    </div>
-  </section>
-
-  <footer>© 2025 YPM电子天文馆 · 天体纹理 <a href="https://www.solarsystemscope.com/textures/" rel="noopener" style="color:inherit">Solar System Scope</a>（CC BY 4.0）</footer>
+<svg style="display:none"><defs>
+<symbol id="sat" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M6.7 12.5C-7 23 3 27 20 18S32 5 24 8"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="icon-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="icon-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</defs></svg>
+<div class="sky" id="top">
+<svg id="stars" aria-hidden="true"></svg>
+<header class="wrap flex"><a class="logo" href="#top"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><ellipse cx="24" cy="24" rx="24" ry="6" transform="rotate(-34,24,24)"/><path fill="currentColor" stroke="none" d="M31 1q1 10 8 10-7 1-8 10-1-9-9-10 8 0 9-10M17 24q1 5 5 5-4 1-5 5-1-4-5-5 4 0 5-5"/></svg><b>YPM</b><span data-en="Planetarium">电子天文馆</span></a>
+<nav><a href="#works" data-en="Gallery">作品展厅</a><button class="tour" data-en="3D tour">天体漫游</button><button id="about" data-en="About">关于</button><button id="lang">EN</button></nav></header>
+<main class="wrap hero"><div class="copy">
+<div class="eyebrow"><span data-en="Ye Peimiao">叶培淼</span><i>/</i><span data-en="Astrophotography">天文摄影作品展</span></div>
+<h1 data-en="Light travelled for ages<br>to reach my lens.">光走了很久，<br>才落进我的镜头。</h1>
+<div class="actions"><a class="main" href="#works"><span data-en="Gallery">浏览作品</span><svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><button class="tour"><svg><use href="#sat"/></svg><span data-en="3D tour">3D 天体漫游</span></button></div>
 </div>
-
-
+<button id="feature">
+<svg class="orbit" viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="264" stroke-dasharray="1 6"/><circle cx="300" cy="300" r="242" opacity=".55"/><circle cx="300" cy="300" r="225" opacity=".25"/><path d="M45 300h26m458 0h26M300 45v25M300 530v25"/><g fill="currentColor"><circle cx="111" cy="149" r="3"/><circle cx="530" cy="225" r="2"/></g></svg>
+<img id="luna" alt="" draggable="false"><span class="tag"><span><small>01 &nbsp;/&nbsp; 06</small><span data-en="Lunar close-up">月球特写</span></span><span class="circle"><svg><use href="#expand"/></svg></span></span>
+</button></main></div>
+<section id="works"><div class="wrap"><div class="flex"><h2><span data-en="Gallery">作品展厅</span><span id="count" class="num"></span></h2><div id="filters"></div></div><div id="gallery"></div></div></section>
+<footer class="wrap flex"><span data-en="© Ye Peimiao · All photographs reserved">© 叶培淼 · 摄影作品保留所有权利</span><span><span data-en="3D textures">天体纹理</span> · <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></footer>
+<dialog id="viewer" aria-labelledby="title"><div class="bar flex"><div><span id="title"></span><small id="size"></small></div><button class="circle close"><svg><use href="#close"/></svg></button></div>
+<div id="stage"><img id="full" draggable="false" alt=""><small>© YPM</small></div>
+<div class="tools"><button id="prev"><svg><use href="#icon-prev"/></svg></button><button id="minus">−</button><span id="percentage"></span><button id="plus">+</button><button class="label" id="fit" data-en="Fit">适屏</button><button class="label" id="pixel">1:1</button><button id="next"><svg><use href="#icon-next"/></svg></button></div></dialog>
+<dialog id="space" aria-labelledby="st"><div class="bar flex"><span id="st" data-en="3D tour · Simulation">3D 天体漫游 · 模拟演示</span><button class="circle close"><svg><use href="#close"/></svg></button></div>
+<div class="zone"><canvas id="saturn3d" tabindex="0"></canvas><span id="hint" data-en="Drag to rotate · Swipe to switch">拖动旋转 · 左右轻扫切换天体</span></div>
+<div class="tools"><button class="circle" id="bodyPrev"><svg><use href="#icon-prev"/></svg></button><span id="bodyName" aria-live="polite"></span><button class="circle" id="bodyNext"><svg><use href="#icon-next"/></svg></button></div></dialog>
+<dialog id="info"><div class="bar flex"><span data-en="About">关于</span><button class="circle close"><svg><use href="#close"/></svg></button></div>
+<div class="about"><h2 data-en="Ye Peimiao">叶培淼</h2><p data-en="I made this planetarium for the light I captured, from the Moon to the Lagoon Nebula. All six photographs in this exhibition are mine.">我是叶培淼。从月面的环形山到遥远的礁湖星云，我把自己拍下的星光收进了这座电子天文馆。展厅里的六幅照片都由我拍摄。</p><small data-en="The 3D tour uses simulated bodies with textures from Solar System Scope (CC BY 4.0).">漫游中的天体为 3D 模型，纹理来自 Solar System Scope（CC BY 4.0）。</small></div></dialog>
 <script>
-"use strict";
-/* 滚动叙事：reveal 入场 + 视差（transform/opacity，rAF 节流） */
-(() => {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const els = document.querySelectorAll(".reveal");
-  if (reduced || !window.IntersectionObserver) {
-    els.forEach(e => e.classList.add("in"));
-  } else {
-    const io = new IntersectionObserver(entries => {
-      for (const en of entries)
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-    }, {threshold: 0.16, rootMargin: "0px 0px -6% 0px"});
-    els.forEach(e => io.observe(e));
-  }
-
-  /* 窗口拖动管理：开始即广播暂停，停稳 220ms 后广播恢复（只恢复一次） */
-  let resizeTimer = null;
-  addEventListener("resize", () => {
-    if (!document.documentElement.classList.contains("resizing")) {
-      document.documentElement.classList.add("resizing");
-      dispatchEvent(new Event("page-resize-start"));
-    }
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      document.documentElement.classList.remove("resizing");
-      dispatchEvent(new Event("page-resize-end"));
-    }, 220);
-  }, {passive: true});
-
-  if (reduced) return;
-  const layers = [...document.querySelectorAll("[data-parallax]")].map(el => ({
-    el, depth: parseFloat(el.dataset.parallax) || 0
-  }));
-  const hero = document.querySelector(".hero");
-  let tx = 0, ty = 0, cx = 0, cy = 0, scrollY = 0, raf = null;
-  function apply(){
-    raf = null;
-    cx += (tx - cx) * 0.06;
-    cy += (ty - cy) * 0.06;
-    for (const {el, depth} of layers) {
-      const sx = cx * depth, sy = cy * depth + scrollY * depth * 0.012;
-      el.style.transform = `translate3d(${sx.toFixed(2)}px,${sy.toFixed(2)}px,0)`;
-    }
-    if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001)
-      raf = requestAnimationFrame(apply);
-  }
-  const kick = () => {
-    if (document.documentElement.classList.contains("resizing")) return;
-    if (!raf) raf = requestAnimationFrame(apply);
-  };
-  addEventListener("page-resize-start", () => {
-    if (raf) { cancelAnimationFrame(raf); raf = null; }
-    /* 清掉内联视差 transform 并归零，避免拖窗时图层残留偏移造成重影/错位；
-       CSS 侧 html.resizing [data-parallax] 同步强制 transform:none 双保险 */
-    tx = ty = cx = cy = 0;
-    for (const {el} of layers) el.style.transform = "";
-  });
-  addEventListener("page-resize-end", () => { kick(); });
-  if (matchMedia("(pointer: fine)").matches) {
-    hero.addEventListener("pointermove", e => {
-      tx = e.clientX / innerWidth - 0.5;
-      ty = e.clientY / innerHeight - 0.5;
-      kick();
-    }, {passive: true});
-  }
-  addEventListener("scroll", () => {
-    scrollY = Math.min(scrollY0(), innerHeight);
-    kick();
-  }, {passive: true});
-  function scrollY0(){ return window.scrollY || 0; }
-})();
-</script>
-<script src="assets/three.min.js?v=20261215"></script>
-<script>
-"use strict";
-/* 立体动态天体轮播：Three.js 球体 + 土星光环，本地纹理（Solar System Scope, CC BY 4.0） */
-(() => {
+const imgs=["photos/moon/2.1__3556x5429___100___-Topaz_DeNoise_AI.jpg", "photos/starfield/20240802__2.1-DeNoiseAI-severe-noise.jpg", "photos/deep-space/M8____83-DeNoiseAI-severe-noise1.jpg", "photos/sun/2024-10-05-0801_0-CapObj_Surface_50_Sharp100_B1.0_C1.0_S1_N1_SUN-DeNoiseAI.png", "photos/moon/2025-02-09-1638_8-CapObj_Surface_50_Sharp50_B1.0_C1.0_S1_N1___-DeNoiseAI-severe-noise__2.jpg", "photos/planets/2023-10-30_AS3___-0.10_____100_______-100.png"];
+/* 大图路径：真原图到位后只改这里，预览与大图分离；当前为网页版本 */
+const fullImgs=[...imgs];
+const $=id=>document.getElementById(id),all=sel=>document.querySelectorAll(sel)
+let en=false,filter=0,selected=0,group=[0,1,2,3,4,5],ready=false
+const photos=[['月球特写','Lunar close-up',2,''],['银河','Milky Way',1,'2024.08.02'],['M8 礁湖星云','M8 Lagoon Nebula',3,'M8'],['太阳黑子','Sunspots',2,'2024.10.05'],['月球','Moon',2,'2025.02.09'],['木星','Jupiter',2,'2023.10.30']]
+const cats=[['全部','星野','太阳系','深空'],['All','Starfield','Solar System','Deep sky']]
+$('luna').src=imgs[0]
+let seed=537
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+$('stars').innerHTML=Array.from({length:550},(_,i)=>'<circle r="'+(rand()**4*1.1+.28)+'" cx="'+rand()*100+'%" cy="'+rand()*100+'%" fill="'+(i%4?'#d6e3ff':'#ffdfb0')+'" opacity="'+(rand()**2*.76+.1)+'" stroke="none"/>').join('')
+function render(){
+ const labels=cats[+en]
+ $('filters').innerHTML=labels.map((name,i)=>'<button aria-pressed="'+(filter===i)+'">'+name+'</button>').join('')
+ all('#filters button').forEach((btn,i)=>btn.onclick=()=>{filter=i;render();$('filters').children[i].focus({preventScroll:true})})
+ let ids=[1,2,3,0,4,5].filter(i=>!filter||photos[i][2]===filter)
+ $('count').textContent=String(ids.length).padStart(2,'0')
+ $('gallery').replaceChildren()
+ ids.forEach(i=>{
+ let b=document.createElement('button'),p=photos[i]
+ b.className='work';b.dataset.i=i
+ b.innerHTML='<span class="frame"><img draggable="false" alt=""></span><span class="caption">'+p[+en]+'<small>'+(p[3]||labels[p[2]])+'</small></span>'
+ b.querySelector('img').src=imgs[i]
+ b.onclick=()=>openPhoto(i,ids);$('gallery').append(b)
+ })
+}
+function translate(){
+ document.documentElement.lang=en?'en':'zh-CN'
+ all('[data-en]').forEach(e=>{if(!e.dataset.zh)e.dataset.zh=e.innerHTML;e.innerHTML=en?e.dataset.en:e.dataset.zh})
+ $('lang').textContent=en?'中文':'EN'
+ const hints={'#prev,#bodyPrev':['上一幅','Previous'],'#next,#bodyNext':['下一幅','Next'],'.close':['关闭','Close'],'#plus':['放大','Zoom in'],'#minus':['缩小','Zoom out'],'#pixel':['按图像尺寸查看','Actual size']}
+ for(let [s,t] of Object.entries(hints))all(s).forEach(b=>b.setAttribute('aria-label',t[+en]))
+ $('lang').setAttribute('aria-label',en?'切换到中文':'Switch to English')
+ render()
+}
+$('lang').onclick=()=>{en=!en;translate()}
+translate()
+$('about').onclick=()=>$('info').showModal()
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('feature').onclick=()=>openPhoto(0,[0,1,2,3,4,5])
+const v=$('viewer'),stage=$('stage'),pic=$('full'),points=new Map()
+let z=1,x=0,y=0,base=1,mode='fit',lastTap=0,origin=null
+function draw(){
+ const dx=Math.max(0,(pic.naturalWidth*z-stage.clientWidth)/2),dy=Math.max(0,(pic.naturalHeight*z-stage.clientHeight)/2)
+ x=Math.min(dx,Math.max(-dx,x));y=Math.min(dy,Math.max(-dy,y))
+ pic.style.width=(pic.naturalWidth*z)+'px';pic.style.transform='translate(-50%,-50%) translate('+x+'px,'+y+'px)'
+ $('percentage').textContent=Math.round(z*100)+'%'
+}
+function fit(){
+ if(!pic.naturalWidth||!v.open)return
+ base=Math.min(1,stage.clientWidth/pic.naturalWidth,stage.clientHeight/pic.naturalHeight)
+ mode='fit';x=y=0;z=base;draw()
+}
+async function openPhoto(i,ids){
+ selected=i;group=ids;points.clear();origin=null;lastTap=0
+ if(!v.open)v.showModal()
+ $('title').textContent=photos[i][+en]
+ pic.alt=photos[i][+en];pic.style.visibility='hidden';pic.src=fullImgs[i]
+ $('size').textContent='';$('prev').disabled=$('next').disabled=group.length===1
+ $('prev').style.visibility=$('next').style.visibility=group.length===1?'hidden':'visible'
+ try{await pic.decode()}catch{return}
+ if(selected!==i||!v.open)return
+ $('size').textContent=pic.naturalWidth+' × '+pic.naturalHeight+' px  ·  '+(en?'Web version':'网页版本')
+ fit();pic.style.visibility='visible'
+}
+function step(n){openPhoto(group[(group.indexOf(selected)+n+group.length)%group.length],group)}
+function zoom(f,a=0,b=0){
+ let nz=Math.min(4,Math.max(base,z*f))
+ x=a-(a-x)*nz/z;y=b-(b-y)*nz/z;z=nz;mode=z===base?'fit':'zoom';draw()
+}
+$('fit').onclick=fit;$('pixel').onclick=()=>zoom(1/z)
+$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4)
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+v.onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='+')zoom(1.4);if(e.key==='-')zoom(1/1.4)}
+function point(e){let r=stage.getBoundingClientRect();return [e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2]}
+stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,...point(e))}
+function track(){
+ let [a,b]=points.values()
+ return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:a
+}
+stage.onpointerdown=e=>{
+ if(e.button!==0)return
+ stage.setPointerCapture(e.pointerId);points.set(e.pointerId,point(e));origin=points.size===1?point(e):null
+}
+stage.onpointermove=e=>{
+ if(!points.has(e.pointerId))return
+ const [a,b,d]=track();points.set(e.pointerId,point(e));const [c,h,t]=track()
+ x+=c-a;y+=h-b;if(d)zoom(t/d,c,h);else draw()
+}
+stage.onpointerup=e=>{
+ points.delete(e.pointerId)
+ if(!origin)return
+ let [a,b]=point(e),dx=a-origin[0],dy=b-origin[1];origin=null
+ if(mode==='fit'&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&group.length>1)step(dx>0?-1:1)
+ else if(Math.hypot(dx,dy)<8){let now=Date.now();if(now-lastTap<350){mode==='fit'?zoom(2.5,a,b):fit();lastTap=0}else lastTap=now}
+}
+stage.onpointercancel=e=>{points.delete(e.pointerId);origin=null}
+new ResizeObserver(()=>{if(!v.open||!pic.naturalWidth)return;if(mode==='fit')fit();else{base=Math.min(1,stage.clientWidth/pic.naturalWidth,stage.clientHeight/pic.naturalHeight);zoom(1)}}).observe(stage)
+let syncTour=()=>{}
+all('.tour').forEach(btn=>btn.onclick=()=>{
+ $('space').showModal()
+ if(!ready){ready=true;startTour()}
+ syncTour()
+})
+function startTour(){
   const canvas = document.getElementById("saturn3d");
   const zone = canvas.parentElement;
   function fallback(msg){
@@ -496,7 +263,7 @@ html.resizing h1{filter:none!important}
     d.textContent = msg;
     canvas.replaceWith(d);
   }
-  if (!window.THREE) { fallback("天体 3D 模型载入失败，请刷新页面重试。"); return; }
+  if(!window.THREE){fallback("3D unavailable");return;}
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
@@ -549,15 +316,19 @@ html.resizing h1{filter:none!important}
     {id:"earth", en:"EARTH", name:"地球", tex:"assets/2k_earth_daymap.jpg", scale:.96, tilt:.41, distanceLabel:"EARTH / 距日", distance:"1.00 AU", rotation:"23.9 h", thirdLabel:"MOONS / 已知卫星", third:"1"},
     {id:"moon", en:"MOON", name:"月球", tex:"assets/2k_moon.jpg", scale:.84, tilt:.12, distanceLabel:"MOON / 距地", distance:"38.4 万 km", rotation:"27.3 天", thirdLabel:"DIAMETER / 直径", third:"3,474 km"}
   ];
-  const textures = bodies.map(body => {
-    const tex = loader.load(body.tex, () => { try { planet.material.color.set(0xffffff); planet.material.needsUpdate = true; } catch(e) {} });
-    tex.encoding = THREE.sRGBEncoding;
-    tex.anisotropy = maxAniso;
-    return tex;
-  });
+
+ const textures = bodies.map((body,i) => {
+    const tex=loader.load(body.tex, t=>{ if(bodyIndex===i)applyTexture(t) });
+    tex.encoding=THREE.sRGBEncoding;tex.anisotropy=maxAniso;return tex;
+ });
+ function applyTexture(t){
+    planet.material.map=t?.image?t:null;
+    planet.material.color.set(t?.image?0xffffff:0xd9c69c);
+    planet.material.needsUpdate=true
+ }
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(1.35, 64, 48),
-    new THREE.MeshStandardMaterial({map: textures[0], color: 0xd9c69c, roughness: 0.92, metalness: 0.0})
+    new THREE.MeshStandardMaterial({map: null, color: 0xd9c69c, roughness: 0.92, metalness: 0.0})
   );
   planet.castShadow = true;
   planet.receiveShadow = true;               // 接收光环投下的阴影
@@ -574,11 +345,15 @@ html.resizing h1{filter:none!important}
       uv.setXY(i, (v.length() - R_IN) / (R_OUT - R_IN), 0.5);
     }
   }
-  const ringTex = loader.load("assets/2k_saturn_ring_alpha.png", () => { try { ring.material.color.set(0xffffff); ring.material.needsUpdate = true; } catch(e) {} });
+
+ const ringTex=loader.load("assets/2k_saturn_ring_alpha.png", t=>{
+   ring.material.map=t;ring.material.color.set(0xffffff);ring.material.needsUpdate=true;
+   ring.customDepthMaterial.map=t;ring.customDepthMaterial.needsUpdate=true
+ });
   ringTex.encoding = THREE.sRGBEncoding;
   ringTex.anisotropy = maxAniso;
   const ring = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({
-    map: ringTex, color: 0xcbb98f, transparent: true, opacity: 0.92, alphaTest: 0.02, emissive: 0x332a18,
+    map: null, color: 0xcbb98f, transparent: true, opacity: 0.92, alphaTest: 0.02, emissive: 0x332a18,
     side: THREE.DoubleSide, roughness: 0.85, metalness: 0.0,
     depthWrite: false
   }));
@@ -586,46 +361,23 @@ html.resizing h1{filter:none!important}
   ring.receiveShadow = true;                 // 接收行星投下的阴影
   ring.castShadow = true;
   ring.customDepthMaterial = new THREE.MeshDepthMaterial({
-    depthPacking: THREE.RGBADepthPacking, map: ringTex, alphaTest: 0.35
+    depthPacking: THREE.RGBADepthPacking, map: null, alphaTest: 0.35
   });
   tilt.add(ring);
 
   /* 轮播切换：箭头 / 圆点 / 左右快速滑动，数据同步更新 */
   let bodyIndex = 0, switchAnim = 0;
-  const dotsWrap = document.getElementById("bodyDots");
-  const dots = bodies.map((body, i) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "carousel-dot" + (i === 0 ? " active" : "");
-    dot.setAttribute("aria-label", "切换到" + body.name);
-    dot.addEventListener("click", () => showBody(i));
-    dotsWrap.appendChild(dot);
-    return dot;
-  });
-  function showBody(next) {
-    bodyIndex = (next + bodies.length) % bodies.length;
-    const body = bodies[bodyIndex];
-    planet.material.map = textures[bodyIndex];
-    planet.material.needsUpdate = true;
-    ring.visible = !!body.ring;
-    if (typeof fitCamera === "function" && lastW) fitCamera();
-    tilt.rotation.z = body.tilt;
-    switchAnim = 1;
-    document.getElementById("bodyTarget").textContent = body.en + " / " + body.name;
-    document.getElementById("bodyName").textContent = body.name + " · " + (bodyIndex + 1) + " / " + bodies.length;
-    const stats = document.getElementById("bodyStats");
-    stats.classList.add("switching");
-    setTimeout(() => {
-      document.getElementById("statDistanceLabel").textContent = body.distanceLabel;
-      document.getElementById("statDistance").textContent = body.distance;
-      document.getElementById("statRotation").textContent = body.rotation;
-      document.getElementById("statThirdLabel").textContent = body.thirdLabel;
-      document.getElementById("statThird").textContent = body.third;
-      stats.classList.remove("switching");
-    }, 180);
-    dots.forEach((dot, i) => dot.classList.toggle("active", i === bodyIndex));
-    canvas.setAttribute("aria-label", "立体动态" + body.name + "模型，可拖动旋转，左右快速滑动切换天体");
-  }
+
+ syncTour=()=>{
+   const b=bodies[bodyIndex];
+   $("bodyName").textContent=(en?b.en:b.name)+"  ·  "+(bodyIndex+1)+" / "+bodies.length;
+   canvas.setAttribute("aria-label",en?b.en+" 3D":b.name+"立体模型")
+ }
+ function showBody(next){
+   bodyIndex=(next+bodies.length)%bodies.length;
+   const body=bodies[bodyIndex];applyTexture(textures[bodyIndex]);ring.visible=!!body.ring;
+   tilt.rotation.z=body.tilt;rotX=0;rotY=-.35;velY=0;velX=0;switchAnim=1;fitCamera();syncTour()
+ }
   document.getElementById("bodyPrev").addEventListener("click", () => showBody(bodyIndex - 1));
   document.getElementById("bodyNext").addEventListener("click", () => showBody(bodyIndex + 1));
 
@@ -744,188 +496,9 @@ html.resizing h1{filter:none!important}
     renderer.render(scene, camera);
   }
   setRunning(true);
-})();
+
+}
 </script>
-
-<script>
-"use strict";
-const astronomyFacts = [
-  "太阳光需要8分钟20秒才能到达地球，意味着你看到的太阳光其实是8分钟前的样子。",
-  "如果你在月球上跳跃，你能在空中停留更久，因为月球的重力是地球的六分之一。",
-  "木星的'大红斑'已经存在了至少350年，而且它的直径足够容纳三个地球。",
-  "特斯拉跑车被送上太空，它已经以约2万公里每小时的速度飞向了火星轨道。",
-  "冥王星的最大卫星卡戎，尺寸几乎和冥王星一样，它们相互绕着共同的质量中心旋转。",
-  "在地球上能看到的最大恒星，称为'UY Scuti'，它的直径约为太阳的1700倍。",
-  "宇宙中最热的地方并非恒星表面，而是超大质量黑洞的'事件视界'附近。",
-  "我们今天看到的许多星星，其实并不是它们当前的模样，而是它们几万甚至几百万年前的样子。",
-  "土星的环其实是由冰和岩石碎片组成的，它们有时甚至会形成短暂的'环雨'。",
-  "虽然土星和木星都是气态行星，但土星的密度如此低，它实际上比水还轻。",
-  "月亮上有一种奇怪的现象，称为'月震'，它是由月球的潮汐变动引起的。",
-  "恒星的一生从巨大的气体云开始，经过核聚变点燃后，最终死亡成白矮星、超新星或者黑洞。",
-  "如果你在太空中看地球，它将像一个蓝色的宝石悬挂在黑暗的背景中。",
-  "宇宙的年龄大约是138亿年，而地球的年龄大约是46亿年。",
-  "火星上的大气层比地球薄得多，但它的天空看起来呈现出一种黄红色的光辉。",
-  "天王星的自转轴几乎与轨道平面垂直，这意味着它的季节变化极为奇特。",
-  "你知道吗？在太空中，人的泪水并不会像在地球上一样下落，它们会形成小球，漂浮在眼睛周围。",
-  "牛郎星和织女星的距离大约是25光年，而它们的亮度是我们夜空中最亮的几颗星之一。",
-  "超新星爆发时，短短几秒钟的时间内，它会释放出相当于太阳一生中所发出的所有能量。",
-  "如果你站在太阳系的边缘，宇宙的背景辐射将会以大约2.7K的温度冷却到几乎与绝对零度接近。",
-  "月亮曾经离地球更近，而随着时间的推移，它每年约离地球3.8厘米。",
-  "冥王星并不是唯一的矮行星，其他类似的天体在太阳系外缘也存在。",
-  "土星的卫星泰坦拥有浓密的大气层，甚至比地球的天气系统还复杂。",
-  "太阳的核心温度高达1500万摄氏度，而它的表面温度大约是5500摄氏度。",
-  "从太空中看，地球的形状像一个略微扁平的球体，这是因为地球自转造成的离心力。",
-  "火星上存在着巨大的峡谷和火山，最大的火山名为奥林匹斯山，高达22公里，是太阳系最高的山。",
-  "银河系包含约1000亿颗恒星，而宇宙中的银河系数量超过了1000亿个。",
-  "月亮的背面从未被人类直接看见过，直到20世纪60年代末，探测器才首次拍摄到它的影像。",
-  "金星的表面温度非常高，足以熔化铅，主要是由于浓厚的二氧化碳大气层造成的温室效应。",
-  "火星的重力是地球的38%，所以你能轻松地跳得更高。",
-  "宇航员在太空中会经历骨质疏松和肌肉萎缩，因为他们的身体不再受到重力的影响。",
-  "太阳系内最小的行星是水星，且它的表面温度差异极大，白天和夜晚的温差可达600°C。",
-  "木星的质量约为地球的318倍，但它的密度比地球低得多，因此它浮在水上。",
-  "地球周围的磁场能够有效地保护我们免受太阳风和宇宙辐射的伤害。",
-  "某些星系的中心可能存在巨大的黑洞，它们的质量可达到数十亿倍太阳的质量。",
-  "地球上的水并非地球独有，科学家在其他行星的卫星上也发现了液态水的证据。",
-  "天文学家认为，宇宙的物质主要由'暗物质'和'暗能量'构成，而这两者目前尚未被直接探测到。",
-  "光年是一个距离单位，表示光在一年中传播的距离，约为9.46万亿公里。",
-  "离我们最近的恒星是比邻星，距离地球仅4.24光年，它是猎犬座中的一颗红矮星。",
-  "月亮的表面被陨石撞击坑覆盖，这是由于缺乏大气层来保护它免受外来物体的撞击。",
-  "光线的速度约为299,792,458米每秒，这使得它能在1秒钟内绕地球七圈半。",
-  "一颗超新星爆发时，可以释放出比整个银河系还要多的能量。",
-  "星座是人类为了便于辨识而定义的一组恒星，而这些星星实际上彼此相距甚远。",
-  "黑洞是宇宙中最密集的天体，它们的引力强到连光线也无法逃脱。",
-  "水星没有大气层，因此它的表面温度极端，白天可高达430°C，夜晚则降至-180°C。",
-  "地球的引力在不同地方略有不同，靠近赤道的地方因为自转的离心力而稍微轻一些。",
-  "土星的卫星恩克拉多斯可能拥有地下海洋，科学家认为这里可能适合生命存在。",
-  "太阳的质量占据了整个太阳系99.86%的质量，几乎所有物质都集中在它的周围。",
-  "火星上曾经有水流过的痕迹，这些证据让科学家认为火星曾经适宜生命生存。",
-  "在遥远的星系中，有些星星的年龄甚至比银河系还要大。",
-  "金星有着强烈的温室效应，温度常年高达450°C，足以蒸发铅。",
-  "太阳的光从内部向外传播，可能需要数十万年的时间才能穿过太阳的核心。",
-  "从太空望去，地球呈现出鲜艳的蓝色，而月亮则显得灰白无光。",
-  "科学家们已经发现宇宙中有一些星系的星际介质非常稀薄，几乎没有物质存在。",
-  "黑洞的'事件视界'是一个无法逃脱的区域，它是黑洞的界限。"
-];
-
-/* 时钟 */
-const clockEl = document.getElementById("clock");
-const tickClock = () => clockEl.textContent =
-  new Date().toLocaleTimeString("zh-CN",{hour12:false});
-tickClock(); setInterval(tickClock,1000);
-
-/* 星空画布：闪烁 + 缓慢漂移 + 偶发流星 */
-(() => {
-  const cv = document.getElementById("stars"), ctx = cv.getContext("2d");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W,H,stars=[],meteor=null;
-  function resize(){
-    const dpr = Math.min(devicePixelRatio||1,1.5);
-    W = innerWidth; H = innerHeight;
-    cv.width = W*dpr; cv.height = H*dpr;
-    cv.style.width = W+"px"; cv.style.height = H+"px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n = Math.min(260, Math.floor(W*H/6500));
-    stars = Array.from({length:n},()=>({
-      x:Math.random()*W, y:Math.random()*H,
-      r:Math.random()*1.4+.3, p:Math.random()*Math.PI*2,
-      s:.4+Math.random()*1.2, drift:(Math.random()-.5)*.015,
-      hue:Math.random()<.18?"167,139,250":Math.random()<.3?"125,211,252":"226,240,255"
-    }));
-  }
-  resize();
-  let starRaf=null, starPaused=false;
-  function frame(t){
-    starRaf=null;
-    if(starPaused) return;
-    ctx.clearRect(0,0,W,H);
-    for(const s of stars){
-      const a = .35 + .65*Math.abs(Math.sin(t*.0006*s.s + s.p));
-      s.x += s.drift; if(s.x<0)s.x=W; if(s.x>W)s.x=0;
-      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7);
-      ctx.fillStyle = `rgba(${s.hue},${a})`;
-      ctx.fill();
-    }
-    if(!meteor && Math.random()<.003)
-      meteor = {x:Math.random()*W*.7+W*.2,y:Math.random()*H*.3,vx:-(7+Math.random()*5),vy:4+Math.random()*3,life:1};
-    if(meteor){
-      const m = meteor, tx = m.x-m.vx*14, ty = m.y-m.vy*14;
-      const g = ctx.createLinearGradient(m.x,m.y,tx,ty);
-      g.addColorStop(0,`rgba(255,255,255,${.9*m.life})`);
-      g.addColorStop(1,"rgba(125,211,252,0)");
-      ctx.strokeStyle=g; ctx.lineWidth=2; ctx.lineCap="round";
-      ctx.beginPath(); ctx.moveTo(m.x,m.y); ctx.lineTo(tx,ty); ctx.stroke();
-      m.x+=m.vx; m.y+=m.vy; m.life-=.012;
-      if(m.life<=0||m.x<0||m.y>H) meteor=null;
-    }
-    if(!reduced && !document.hidden && !starRaf) starRaf=requestAnimationFrame(frame);
-    else if(!reduced && document.hidden) setTimeout(()=>{ if(!starRaf && !starPaused) starRaf=requestAnimationFrame(frame); },500);
-  }
-  if(reduced) frame(performance.now()); else starRaf=requestAnimationFrame(frame);
-  addEventListener("page-resize-start",()=>{
-    starPaused=true;
-    if(starRaf){ cancelAnimationFrame(starRaf); starRaf=null; }
-  });
-  addEventListener("page-resize-end",()=>{
-    starPaused=false;
-    resize();  // 停稳后只重建一次画布，拖动中不反复分配
-    if(!reduced && !starRaf) starRaf=requestAnimationFrame(frame);
-  });
-})();
-
-/* 冷知识轮播：进度条 / 暂停 / 前后 / 键盘 / 悬停暂停 */
-(() => {
-  const el = document.getElementById("factDisplay"),
-        bar = document.getElementById("factBar"),
-        counter = document.getElementById("factCounter"),
-        toggle = document.getElementById("factToggle");
-  const DUR = 8000;
-  let idx = Math.floor(Math.random()*astronomyFacts.length),
-      playing = true, start = performance.now(), raf;
-  function show(i){
-    idx = (i+astronomyFacts.length)%astronomyFacts.length;
-    el.classList.add("out");
-    setTimeout(()=>{
-      el.textContent = astronomyFacts[idx];
-      el.classList.remove("out");
-      counter.textContent = String(idx+1).padStart(2,"0")+" / "+astronomyFacts.length;
-    },220);
-    start = performance.now();
-  }
-  let factVisible = true, factResizing = false;
-  function loop(now){
-    raf = null;
-    if (!factVisible || document.hidden || factResizing) return;
-    if (!playing) { bar.style.transform = "scaleX(0)"; return; }
-    const p = Math.min((now-start)/DUR,1);
-    bar.style.transform = "scaleX("+p+")";
-    if(playing && p>=1) show(idx+1);
-    raf = requestAnimationFrame(loop);
-  }
-  function kickFact(){ if(!raf) raf = requestAnimationFrame(loop); }
-  if (window.IntersectionObserver)
-    new IntersectionObserver(en=>{ factVisible=en[0].isIntersecting; if(factVisible){ start=performance.now(); kickFact(); } }).observe(el);
-  addEventListener("page-resize-start",()=>{ factResizing=true; if(raf){ cancelAnimationFrame(raf); raf=null; } });
-  addEventListener("page-resize-end",()=>{ factResizing=false; start=performance.now(); kickFact(); });
-  el.textContent = astronomyFacts[idx];
-  counter.textContent = String(idx+1).padStart(2,"0")+" / "+astronomyFacts.length;
-  kickFact();
-  document.getElementById("factNext").onclick = ()=>show(idx+1);
-  document.getElementById("factPrev").onclick = ()=>show(idx-1);
-  function setPlaying(v){
-    playing = v; start = performance.now();
-    toggle.textContent = playing ? "⏸ 暂停" : "▶ 继续";
-    toggle.setAttribute("aria-label", playing ? "暂停自动切换" : "继续自动切换");
-    kickFact();
-  }
-  toggle.onclick = ()=>setPlaying(!playing);
-  document.addEventListener("keydown",e=>{
-    if(e.key==="ArrowRight") show(idx+1);
-    if(e.key==="ArrowLeft") show(idx-1);
-  });
-  document.addEventListener("visibilitychange",()=>{ start = performance.now(); if(!document.hidden) kickFact(); });
-})();
-</script>
-<script src="assets/i18n.js?v=20261215"></script>
+<script src="assets/three.min.js?v=20261215"></script>
 <script data-goatcounter="https://ypm-astronomy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</body>
-</html>
+</body></html>

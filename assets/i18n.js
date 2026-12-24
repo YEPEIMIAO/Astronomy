@@ -182,7 +182,7 @@ function walk(root){
 }
 var btn=document.createElement("button");
 btn.id="langToggle";btn.type="button";
-btn.style.cssText="position:fixed;top:14px;right:14px;z-index:99999;padding:7px 14px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(10,20,40,.72);color:#e8f2ff;font:600 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 0 14px rgba(56,189,248,.25)";
+btn.style.cssText="position:fixed;top:14px;right:14px;z-index:40;padding:7px 14px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(10,20,40,.72);color:#e8f2ff;font:600 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 0 14px rgba(56,189,248,.25)";
 function apply(){
   applying=true;
   document.documentElement.lang=lang==="en"?"en":"zh-CN";
