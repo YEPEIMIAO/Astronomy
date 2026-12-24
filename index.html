@@ -258,6 +258,33 @@ html.resizing .hero .eyebrow,html.resizing .hero h1,html.resizing .hero-sub,
 html.resizing .hero-cta,html.resizing .hero-stats,html.resizing .hero nav{
   transform:none!important;opacity:1!important}
 html.resizing h1{filter:none!important}
+
+/* 手机排版收紧（2026-12-24 真机截图：右侧文字被切、EN 压住时钟） */
+@media(max-width:640px){
+  html,body{overflow-x:clip}
+  .shell{padding:0 18px}
+  .hero{padding:20px 0 28px}
+  .topbar{font-size:10px;letter-spacing:.08em;padding-right:58px}
+  .hero-grid{gap:18px;padding-top:20px}
+  .hero .eyebrow{font-size:11px;letter-spacing:.32em;line-height:1.9}
+  .hero h1{font-size:clamp(40px,11.5vw,54px);margin:14px 0 16px}
+  .hero-sub{max-width:100%;font-size:15px;line-height:1.9;letter-spacing:.02em}
+  .hero-cta{margin-top:20px}
+  .btn{padding:12px 18px;font-size:14px;letter-spacing:.08em}
+  .hero-stats{gap:14px;margin-top:22px}
+  .hero-stats div{min-width:0;flex:1}
+  .hero-stats div span{letter-spacing:.16em}
+  .hero-stats div strong{font-size:19px}
+  .panel-head{font-size:10px;letter-spacing:.14em;gap:8px}
+  .hero-visual .saturn-zone{height:40svh;min-height:300px}
+  .hero-visual .orbit.o1{width:min(430px,86vw);height:min(430px,86vw)}
+  .hero-visual .orbit.o2{width:min(540px,100vw);height:min(540px,100vw)}
+  nav{gap:10px}
+  nav a{padding:16px 14px}
+  nav .name{font-size:20px}
+  .story h2.big{font-size:clamp(30px,8.5vw,40px)}
+  .fact-wrap .panel{padding:22px 18px}
+}
 </style>
 
 </head>
