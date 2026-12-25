@@ -1,0 +1,25 @@
+.credit,#stage small{
+ position:absolute;right:9px;bottom:8px;pointer-events:none;
+ font:12px/1.5 "Helvetica Neue",Arial,"PingFang SC",sans-serif;
+ color:#f7e4bf;letter-spacing:.035em;padding:3px 8px;border-radius:3px;
+ background:#030610bd;text-shadow:none
+}
+#viewer{margin:0;overflow:hidden}
+#viewer[open]{animation:none}
+#viewer::backdrop{background:transparent}
+#viewer.flying,#viewer.flying #stage{background:transparent}
+#viewer.flying #stage>*{visibility:hidden!important}
+#viewer .veil,#viewer .flying-photo{position:fixed;pointer-events:none;inset:0;max-width:none;max-height:none}
+#viewer .veil{background:#000;z-index:-1}
+#viewer .flying-photo{transform-origin:0 0;z-index:4;inset:auto;top:0;left:0;display:block}
+#viewer .bar,#viewer .viewer-bar,#viewer .tools{position:relative;z-index:1}
+#viewer #stage{min-width:0;min-height:0}
+#viewer #size:empty{display:none}
+#viewer #size{line-height:1.45;min-height:1.45em}
+#viewer .bar>div,#viewer .viewer-bar>div{min-width:0}
+#viewer .close{flex-shrink:0}
+@media(max-width:920px){
+ #viewer #size:empty{display:block}
+ #viewer #size{display:block;font-size:11px;margin:3px 0 0}
+ .credit,#stage small{font-size:11px}
+}

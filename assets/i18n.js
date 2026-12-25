@@ -2,6 +2,44 @@
 (function(){
 "use strict";
 var DICT={
+  "叶培淼实拍": "Photos by Ye Peimiao",
+  "天文科普": "Astronomy guides",
+  "内容分区": "Collections",
+  "© 叶培淼 摄": "© Ye Peimiao",
+  "实拍作品 © 叶培淼": "Original photographs © Ye Peimiao",
+  "科普资料图": "Reference image",
+  "艺术想象图": "Artist’s impression",
+  "配图来自天文机构，非叶培淼拍摄。": "The images here are from scientific institutions, not Ye Peimiao.",
+  "查看全部实拍": "All photographs",
+  "阅读科普": "Read the guide",
+  "拍摄前，先了解银河和流星的观测条件。": "Plan your session under the Milky Way and watch for meteors.",
+  "行星科普": "Solar System guide",
+  "太阳系摄影": "Solar System photography",
+  "叶培淼": "Ye Peimiao",
+  "科普资料": "Reference",
+  "科普摄影及插画版权归各自作者所有。": "Photographs and illustrations belong to their respective creators.",
+  "太阳系": "Solar System",
+  "作品分类": "Photo categories",
+  "科普分类": "Guide topics",
+  "阋神星": "Eris",
+  "阋神星 · ESO 艺术想象图（无近距离实拍）": "Eris · ESO artist’s impression (no close-up photograph)",
+  "本页资料图经 Wikimedia Commons 收录，作者与许可见各图图注。": "Images via Wikimedia Commons. See each caption for credits and licensing.",
+  "天文科普 · 行星巡览": "Astronomy guide · Planets",
+  "天文科普 · 深空天体": "Astronomy guide · Deep sky",
+  "天文科普 · 银河与流星": "Astronomy guide · Milky Way and meteors",
+  "从被太阳炙烤的水星，到风速惊人的海王星。八颗行星沿各自的轨道绕太阳运行，却演化出": "From scorching Mercury to windswept Neptune, the eight planets follow their own orbits around the Sun. They have evolved into ",
+  "本页使用外部资料图，非叶培淼拍摄。": "Images on this page are from outside sources. They were not taken by Ye Peimiao.",
+  "银河与流星": "Milky Way and meteors",
+  "行星巡览": "Planetary tour",
+  "梅西耶天体": "Messier objects",
+  "仙女座距离": "Andromeda",
+  "可观测宇宙直径": "Observable diameter",
+  "行星数量": "Planets",
+  "岩质行星数量": "Rocky planets",
+  "海王星轨道半径": "Neptune’s orbit",
+  "行星、太阳与月面的实拍收在「太阳系」页。这里介绍银河、流星和星野风光。": "The Solar System collection covers the planets, Sun and Moon. Here we explore the Milky Way, meteors and night landscapes.",
+  "致谢": "Thanks to",
+  "资料图": "Reference image",
 "沿着银河的亮带，寻找夏夜星空中的暗尘。":"Follow the bright band of the Milky Way to find lanes of dark dust in the summer sky.",
 "从木星的云带到月面的环形山，点开照片查看细节。":"Open a photograph to explore Jupiter’s cloud belts or craters on the Moon.",
 "在 M8 的粉色辉光里，寻找穿过星云的暗带。":"Look for the dark lane crossing the pink glow of M8.",
@@ -206,7 +244,7 @@ btn.addEventListener("click",function(){
   apply();
 });
 function init(){
-  const host=document.querySelector('.photo-card')&&document.querySelector('.topbar')
+  const host=document.querySelector('.collections')&&document.querySelector('.topbar')
   ;(host||document.body).appendChild(btn);
   apply();
   var pending=false;

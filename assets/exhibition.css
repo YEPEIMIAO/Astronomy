@@ -46,12 +46,11 @@ h2{font-size:clamp(26px,2.05vw,36px);letter-spacing:.09em;display:flex;align-ite
 #filters button[aria-pressed=true],#filters button:hover{color:var(--gold)}
 #filters button[aria-pressed=true]:after{content:"";display:block;height:2px;background:var(--gold);position:absolute;left:0;right:0;bottom:1px}
 #gallery{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 1.65vw}
-.work{display:block;text-align:left}
+.work,.leaving{display:block;text-align:left;min-width:0}
 .frame{position:relative;display:block;aspect-ratio:1.55;background:#000;overflow:hidden;border-radius:4px}
-.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.frame img{display:block;width:100%;height:100%;object-fit:contain}
 .work[data-i="5"] img,.work[data-i="4"] img{object-fit:contain}
-.work[data-i="5"] img{max-width:320px;margin:auto}
-.frame:after{position:absolute;right:10px;bottom:7px;content:"© YPM";font:11px var(--mono);color:#fffa;text-shadow:0 1px 4px #000}
+[data-i="5"] img{max-width:320px;margin:auto}
 .caption{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:17px;letter-spacing:.05em}
 .caption small{font:12px var(--mono);color:var(--dim);letter-spacing:.04em}
 footer{border-top:1px solid var(--rule);padding:32px 0 48px;color:var(--dim);font-size:13px}
@@ -130,9 +129,6 @@ footer.flex{flex-direction:column;gap:10px}
 .track i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .5s}
 #works{background:linear-gradient(#080f1b,var(--ink));padding:34px 0 56px;overflow:clip}
 #gallery{margin-top:22px}
-#gallery .frame img{transition:transform 1.2s cubic-bezier(.18,.7,.25,1)}
-.work:is(:hover,:focus-visible) img{transform:scale(1.045)}
-#gallery .work:is([data-i="0"],[data-i="4"]) img{object-fit:contain;transform:none}
 #filters,#works>.wrap{position:relative}
 #filters{border-bottom:1px solid var(--rule)}
 #filters button[aria-pressed=true]:after{display:none}
@@ -178,19 +174,91 @@ footer.flex{flex-direction:column;gap:10px}
 .stops{margin:10px 0 18px;gap:14px}.stops button{font-size:13px}
 #observation{font-size:15px;margin:14px 0 4px}
 }
+:root{--ice:#a5d5ed;--ease:cubic-bezier(.17,.77,.2,1)}
+nav .learn,#guides .edition,#guides .links small,#guides a:hover{color:var(--ice)}
+h1>span,h1>span>span{display:block}
+h1>span{overflow:hidden}
+h1>span>span{white-space:nowrap}
+#gallery{align-content:start;overflow-anchor:none}
+.frame{outline:1px solid #bcd9f91a;outline-offset:-1px}
+.work:hover .frame{outline-color:#e7c9988a}
+#collection{color:var(--gold);margin-top:21px;font-size:14px;display:inline-flex;align-items:center;min-height:42px}
+#collection:hover{text-decoration:underline;text-underline-offset:6px}
+#guides p{font-size:15px;color:#bfcbdb;margin:14px 0 32px;line-height:1.9}
+.links a{border-color:#a5d5ed5e}
+.signature{display:block;color:var(--gold);font-size:12px;letter-spacing:.02em;margin-top:4px}
+#space .textures{margin-right:auto}
+.actions .tour{letter-spacing:.04em}
+.orbit{transform-origin:0 0;opacity:.77}
+.orbit .tracking{transform-origin:300px 300px}
+#art,.departing{transform-origin:49% 50%}
+@media(max-width:1050px){
+ nav{letter-spacing:.05em}
+ #space .textures{font-size:11px}
+}
+@media(min-width:741px) and (max-width:850px){
+ .actions{font-size:14px}
+ .actions .tour{gap:5px}
+}
+@media(max-width:740px){
+ nav a.learn{display:flex}
+ h1{text-indent:0}h1>span:first-child>span{text-indent:.95em}
+ :lang(en) h1>span:first-child>span{text-indent:0}
+ .signature{font-size:10px}
+ #guides p{font-size:14px}
+ #space .textures{margin-left:10px;max-width:38%;line-height:1.4}
+ #space #st{font-size:14px}
+ .tag{bottom:7px}
+}
+@media(max-width:420px){
+ nav .learn{letter-spacing:0;font-size:12px}
+ .actions{gap:16px}
+ .actions .tour{gap:7px}
+}
+@media(max-width:374px){
+ .logo span{display:none}
+ .main{padding-inline:12px}
+ .actions{gap:11px}
+ .actions .tour{gap:4px;letter-spacing:0}
+}
 @media(prefers-reduced-motion:no-preference){
- @keyframes arrive{from{transform:translateY(12px);opacity:0}}
- @keyframes enter-gallery{from{opacity:0;transform:translateX(var(--from,0)) translateY(8px)}}
- @keyframes fade-in{from{opacity:0}}
- @keyframes fade-out{to{opacity:0}}
- .copy>*{animation:arrive .72s cubic-bezier(.22,.7,.22,1) backwards}
- .copy h1{animation-delay:.06s}.actions{animation-delay:.12s}
- #art[data-photo],dialog[open]{animation:fade-in .35s both}
- .departing{animation:fade-out .52s both}
- #rail{transition:transform .46s cubic-bezier(.2,.76,.2,1)}
- .work{animation:enter-gallery .48s cubic-bezier(.2,.7,.3,1) calc(85ms + var(--order)*42ms) backwards}
- @supports(animation-timeline:scroll()){
-  #stars{animation:parallax linear both;animation-timeline:scroll();animation-range:0 85vh}
-  @keyframes parallax{to{transform:translateY(13%)}}
+ @view-transition{navigation:auto}
+ @keyframes arrive{from{transform:translateY(18px);opacity:0}}
+ @keyframes typeset{from{transform:translateY(106%);opacity:.05}}
+ @keyframes focus{from{opacity:.35;transform:scale(.84)}}
+ @keyframes recede{to{opacity:0;transform:translateX(calc(-1 * var(--shift))) scale(.9)}}
+ @keyframes approach{from{opacity:0;transform:translateX(var(--shift)) scale(.87)}}
+ @keyframes sweep{from{opacity:0;rotate:-45deg;scale:.84}}
+ @keyframes revolve{to{transform:rotate(360deg)}}
+ @keyframes open-space{from{opacity:0;transform:scale(.91)}}
+ .copy .eyebrow,.actions,.sequence,.tag{animation:arrive .9s var(--ease) backwards}
+ h1>span>span{animation:typeset 1.02s var(--ease) .06s backwards}
+ h1>span+span>span{animation-delay:.21s}
+ .actions{animation-delay:.36s}.sequence,.tag{animation-delay:.46s}
+ #art:not([data-photo]){animation:focus 1.6s var(--ease) backwards}
+ .orbit{animation:sweep 1.8s var(--ease) backwards;transition:translate 1.2s var(--ease)}
+ .orbit .tracking{animation:revolve 42s linear infinite}
+ #stars{transition:translate 1.45s var(--ease)}
+ #art[data-photo]{animation:approach .88s var(--ease) both}
+ .departing{animation:recede .6s var(--ease) both}
+ .track i,#rail{transition:transform .58s var(--ease)}
+ .frame{transition:outline-color .5s}
+ .work,.main svg,.links a,.circle{transition:transform .6s var(--ease),color .4s,border-color .4s}
+ @media(hover:hover){
+  .work:hover{transform:translateY(-5px)}
+  .main:hover svg{transform:translateY(4px)}
+  .links a:hover{transform:translateX(7px)}
+  #feature:hover .circle{transform:scale(1.12)}
  }
+ #space[open] .zone,#info[open]{animation:open-space .62s var(--ease) backwards}
+ @supports(animation-timeline:scroll()){
+   #stars{animation:parallax linear both;animation-timeline:scroll();animation-range:0 85vh}
+   @keyframes parallax{to{transform:translateY(13%)}}
+ }
+}
+#travel,#unit{display:inline-block}
+#lightPhoto{overflow:clip}
+@media(max-width:740px){
+ :lang(en) .eyebrow{font-size:clamp(10px,2.8vw,12px);letter-spacing:.08em}
+ :lang(en) h2{letter-spacing:.03em}
 }
