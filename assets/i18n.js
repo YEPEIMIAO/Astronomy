@@ -2,6 +2,12 @@
 (function(){
 "use strict";
 var DICT={
+"沿着银河的亮带，寻找夏夜星空中的暗尘。":"Follow the bright band of the Milky Way to find lanes of dark dust in the summer sky.",
+"从木星的云带到月面的环形山，点开照片查看细节。":"Open a photograph to explore Jupiter’s cloud belts or craters on the Moon.",
+"在 M8 的粉色辉光里，寻找穿过星云的暗带。":"Look for the dark lane crossing the pink glow of M8.",
+"八颗行星沿各自的轨道绕太阳运行":"The eight planets follow separate orbits around the Sun",
+"上一幅":"Previous","下一幅":"Next","查看大图":"View photo","适屏":"Fit","重新加载大图":"Retry full size",
+
 "我的深空摄影作品":"My Deep-sky Photography","我的行星摄影作品":"My Planetary Photography","我的星野摄影作品":"My Starfield Photography","我亲自拍下的银河。点击作品进入全屏查看器，滚轮或双指放大看原图细节。":"My own Milky Way. Click a work for the fullscreen viewer; scroll or pinch to zoom into the original.","我亲自拍下的深空目标，不是 NASA 的图。点击放大看原图细节；下面的星云、星系介绍才是参考资料。":"Deep-sky targets I photographed myself - not NASA images. Click to zoom into the original; the nebula and galaxy guides below are reference material.",
 "YPM电子天文馆":"YPM Electronic Planetarium","查看作品 ↗":"View Works ↗","银河、流星与星野风光":"Milky Way, meteors & starfield landscapes","星野 - YPM电子天文馆":"Starfield - YPM Electronic Planetarium","天文摄影":"Astrophotography","这里是我亲自拍下的":"Here are my own photos of ","行星、太阳黑子与月面":"planets, sunspots and the lunar surface","。每一张都可以点开放大，看原图细节。":". Click any one to zoom into the original detail.","星野 ↗":"Starfield ↗","银河":"Milky Way","与流星":"& Meteors","星野拍的是整片夜空：":"Starfield photography captures the whole night sky: ","银河拱桥、流星雨与星空下的大地":"the Milky Way arch, meteor showers and the land beneath the stars","。不用望远镜，一台相机、一支三脚架，在远离城市灯光的地方等天黑。":". No telescope needed — a camera, a tripod, and a dark place away from city lights.","星野作品 ↓":"Starfield Works ↓","行星作品 ↗":"Planetary Works ↗","暂无":"None yet","银河 · 流星":"Milky Way · Meteors","器材":"Gear","相机 + 三脚架":"Camera + Tripod","星野拍什么":"What Starfield Shoots","行星、太阳与月面在「行星」页，这里只留广角夜空：银河、流星与星野风光。":"Planets, the Sun and the Moon live on the Planets page; here is only the wide night sky: Milky Way, meteors and starfield landscapes.","夏季银心升起时，数千亿颗恒星的光汇成一条横贯夜空的光带。长曝光能把肉眼看不见的暗星云也托出来。":"When the galactic core rises in summer, hundreds of billions of stars merge into a band of light across the sky. Long exposures reveal dark nebulae invisible to the eye.","流星":"Meteors","流星雨极大期整夜连拍，靠数量碰运气。一颗火流星划过银河，就是这一夜最好的回报。":"Shoot all night through a meteor shower peak and let numbers do the work. One fireball crossing the Milky Way makes the whole night.","星野风光":"Starfield Landscapes","把山、海与建筑放进星空之下，地景给宇宙一个尺度。前景曝光与星空曝光常常要分开拍再合成。":"Mountains, sea and buildings beneath the stars give the universe a sense of scale. Foreground and sky are often exposed separately, then blended.","广角镜头":"Wide-angle lens","远离光污染":"Dark skies","避开满月":"Avoid full moon","星野作品":"Starfield Works","银河与流星作品将陆续挂到这里。":"Milky Way and meteor works will hang here soon.","暂无作品，敬请期待":"No works yet — coming soon","首页":"Home","星野":"Starfield","行星":"Planets","深空":"Deep Space","管理":"Manage","主导航":"Main navigation",
 "抬头，看见":"Look up, and see","138亿年的星光":"13.8 billion years of starlight","这里是":"This is ","。每一张照片，都是我把望远镜对准夜空、\n            在寒风里等来的光。行星、月面、太阳黑子——":". Every photo is light I waited for in the cold wind, telescope aimed at the night sky. Planets, the Moon, sunspots — ","宇宙不远，就在头顶。":"the universe is not far; it is right overhead.",
@@ -200,7 +206,8 @@ btn.addEventListener("click",function(){
   apply();
 });
 function init(){
-  document.body.appendChild(btn);
+  const host=document.querySelector('.photo-card')&&document.querySelector('.topbar')
+  ;(host||document.body).appendChild(btn);
   apply();
   var pending=false;
   new MutationObserver(function(){
